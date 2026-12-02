@@ -179,6 +179,15 @@
   .feat .ic .i{width:22px;height:22px}
   .feat h3{font-size:1.02rem;margin-bottom:6px}
   .feat p{font-size:.9rem;color:var(--muted);line-height:1.5}
+  /* Novedades de la versión completa */
+  .news{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px}
+  .news-card{display:flex;gap:18px;align-items:flex-start;background:linear-gradient(135deg,#fff 0%,var(--tint-2) 100%);border:1.5px solid var(--marine);border-radius:18px;padding:24px 24px}
+  .news-card .ic{width:48px;height:48px;border-radius:14px;background:var(--marine);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .news-card .ic .i{width:24px;height:24px}
+  .news-card h3{font-size:1.06rem;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .news-card p{font-size:.92rem;color:var(--muted);line-height:1.5}
+  .tag-new{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--coral);color:#fff;border-radius:999px;padding:2px 9px}
+  @media(max-width:760px){.news{grid-template-columns:1fr}}
   @media(max-width:1000px){.features{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:560px){.features{grid-template-columns:1fr}}
 
@@ -306,7 +315,7 @@
     <symbol id="i-mobile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
     <symbol id="i-apple" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-.9-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></symbol>
     <symbol id="i-android" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 10a7 7 0 0 1 14 0M7.5 4.5 9 6.5M16.5 4.5 15 6.5"/><path d="M9.5 8h.01M14.5 8h.01"/></symbol>
-    <symbol id="i-laptop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4"/><path d="M18 14.2a6.3 6.3 0 0 1 3.5 5.8"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v8h14v-8M12 8.5v12"/><path d="M12 8.5S10.5 3.5 7.8 4.6c-2 .8-.8 3.9 4.2 3.9zM12 8.5s1.5-5 4.2-3.9c2 .8.8 3.9-4.2 3.9z"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/></symbol>
   </defs>
 </svg>
 
@@ -366,7 +375,7 @@
           <div class="screen">
             <div class="s-top">
               <div class="s-brand"><svg><use href="#logo"/></svg>DiaRitmo<span>360</span></div>
-              <div class="s-month">Sep 2026</div>
+              <div class="s-month" id="s-month">Sep 2026</div>
             </div>
             <div class="s-tabs">
               <div class="on"><svg><use href="#i-cal"/></svg>Calendario</div>
@@ -478,6 +487,10 @@
         <div class="feat reveal"><div class="ic"><svg class="i"><use href="#i-print"/></svg></div><h3>Reporte para tu médico</h3><p>Resumen mensual listo para imprimir o guardar en PDF y llevar a tu consulta.</p></div>
         <div class="feat reveal"><div class="ic"><svg class="i"><use href="#i-user"/></svg></div><h3>Perfil y emergencia</h3><p>Tipo de sangre, médico tratante y contacto de emergencia, siempre a mano.</p></div>
       </div>
+      <div class="news">
+        <div class="news-card reveal"><div class="ic"><svg class="i"><use href="#i-chart"/></svg></div><div><h3>Gráficas de tendencia <span class="tag-new">Nuevo</span></h3><p>Mira cómo van tus promedios en los últimos 7, 30 y 90 días. Llegas a tu cita con la tendencia completa, no con un número suelto.</p></div></div>
+        <div class="news-card reveal"><div class="ic"><svg class="i"><use href="#i-users"/></svg></div><div><h3>Varios perfiles <span class="tag-new">Nuevo</span></h3><p>Lleva el control de hasta 6 personas en el mismo celular o computador. Ideal si cuidas a tu mamá, a tu papá o a tu pareja.</p></div></div>
+      </div>
     </div>
   </section>
 
@@ -530,7 +543,7 @@
         <div>
           <span class="eyebrow">Pruébala sin compromiso</span>
           <h2 style="margin-top:10px">Usa la demo gratuita antes de decidir.</h2>
-          <p>Es la misma app, con todas sus funciones. Los datos de la demo se borran automáticamente cada 3 días; con la versión completa tu historial se guarda sin límite.</p>
+          <p>Es la misma app: registra tu glucosa, usa el calendario, la agenda y los hábitos. Los datos de la demo se borran cada 3 días. Con la versión completa tu historial se guarda sin límite y tienes además el reporte para tu médico, el respaldo, los recordatorios, las gráficas de tendencia y varios perfiles.</p>
         </div>
         <a class="btn btn-ghost" href="demo.html" target="_blank" rel="noopener"><svg class="i"><use href="#i-play"/></svg> Abrir la demo</a>
       </div>
@@ -551,6 +564,7 @@
         <details class="reveal"><summary>¿Sirve para diabetes tipo 1, tipo 2 o prediabetes?</summary><p>Sí. Puedes configurar tu tipo de diabetes y las metas de glucosa que te indicó tu médico; el semáforo se ajusta a esas metas.</p></details>
         <details class="reveal"><summary>¿Es difícil de usar?</summary><p>No. Registrar una lectura toma segundos y todo está en español, con letras claras y botones grandes. Puedes probarlo tú mismo en la demo gratuita.</p></details>
         <details class="reveal"><summary>¿Cómo recibo la app después de comprar?</summary><p>El pago se hace de forma segura en Hotmart. Al confirmarse, recibes en tu correo el acceso a tu DiaRitmo 360.</p></details>
+        <details class="reveal"><summary>¿Puedo regalarlo?</summary><p>Sí. El acceso llega al correo que escribas al pagar, así que puedes poner el correo de la persona que lo va a usar. Si prefieres entregarlo tú mismo, escríbenos por <a href="https://wa.me/573052384189?text=Hola%2C%20quiero%20regalar%20DiaRitmo%20360" target="_blank" rel="noopener">WhatsApp</a> y te ayudamos. Y si esa persona cuida a alguien más, con varios perfiles puede llevar el control de toda la familia.</p></details>
       </div>
     </div>
   </section>
@@ -629,6 +643,7 @@
 
 <script>
   document.getElementById('y').textContent = new Date().getFullYear();
+  (function(){ var m=document.getElementById('s-month'); if(!m) return; var d=new Date(); m.textContent=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][d.getMonth()]+' '+d.getFullYear(); })();
   (function(){
     var els = document.querySelectorAll('.reveal');
     if(!('IntersectionObserver' in window)){ els.forEach(function(e){ e.classList.add('in'); }); return; }
@@ -717,6 +732,42 @@
   @keyframes tpRise{0%{transform:translate(0,0);opacity:0}10%{opacity:var(--op,.8)}90%{opacity:var(--op,.8)}100%{transform:translate(var(--dx,30px),calc(-100vh - 60px));opacity:0}}
   .tp-glow{width:7px;height:7px;border-radius:50%;background:var(--tp-candle);box-shadow:0 0 10px 3px rgba(255,190,90,.55)}
 
+  /* Navidad: gorro, guirnalda de luces, regalos */
+  .tp-santa{position:absolute;left:-7px;top:-14px;width:28px;transform:rotate(-18deg);animation:tpTip 3s ease-in-out infinite;transform-origin:50% 90%}
+  .tp-lights{position:relative;height:22px;margin-top:-1px;z-index:40;pointer-events:none;overflow:hidden}
+  .tp-lights svg{display:block;width:100%;height:22px}
+  .tp-lights .bulb{animation:tpBulb 2.4s ease-in-out infinite}
+  .tp-lights .bulb:nth-of-type(3n){animation-delay:-.8s}.tp-lights .bulb:nth-of-type(3n+1){animation-delay:-1.6s}
+  @keyframes tpBulb{50%{opacity:.35}}
+  .tp-gifts{display:flex;align-items:flex-end;gap:4px}
+  .tp-gift{display:block;animation:tpWobble 3.8s ease-in-out infinite;transform-origin:50% 100%}
+  .tp-gift:nth-child(2){animation-delay:-1.4s}.tp-gift:nth-child(3){animation-delay:-2.3s}
+
+  /* Sección especial de temporada */
+  .tp-sec{padding:64px 0 8px}
+  .tp-box{display:grid;grid-template-columns:1.15fr 1fr;gap:0;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);background:#fff}
+  .tp-main{position:relative;padding:44px 44px 40px;color:#fff;background:var(--tp-sec-bg,#1E5B44);overflow:hidden}
+  .tp-main .eyebrow{color:rgba(255,255,255,.85)}
+  .tp-main h2{color:#fff;margin-top:12px;font-size:clamp(1.6rem,2.8vw,2.2rem)}
+  .tp-main>p{color:rgba(255,255,255,.86);margin-top:12px;max-width:52ch}
+  .tp-list{list-style:none;margin:22px 0 26px;display:grid;gap:12px}
+  .tp-list li{display:flex;gap:12px;align-items:flex-start;font-size:.95rem;line-height:1.45;color:rgba(255,255,255,.92)}
+  .tp-list li .ic{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tp-list li .ic .i{width:18px;height:18px}
+  .tp-list li b{color:#fff;display:block}
+  .tp-main .ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .tp-main .btn-light{color:var(--tp-sec-bg,#1E5B44)}
+  .tp-side{padding:40px 36px;background:var(--tp-side-bg,#F3F8F4)}
+  .tp-side h3{font-size:1.2rem;margin-top:10px}
+  .tp-side>p{color:var(--muted);font-size:.93rem;margin-top:6px}
+  .tp-tips{list-style:none;margin-top:18px;display:grid;gap:14px}
+  .tp-tips li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:.9rem;color:var(--muted);line-height:1.45}
+  .tp-tips li .ic{width:36px;height:36px;border-radius:10px;background:var(--tint);color:var(--marine);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tp-tips li .ic .i{width:19px;height:19px}
+  .tp-tips li b{display:block;color:var(--ink);font-size:.95rem;margin-bottom:2px}
+  .tp-side small{display:block;margin-top:14px;font-size:.78rem;color:var(--soft)}
+  .tp-sec .tp-flakes{position:absolute;right:-20px;top:-20px;width:190px;opacity:.12;color:#fff}
+  @media(max-width:880px){.tp-box{grid-template-columns:1fr}.tp-main{padding:36px 26px}.tp-side{padding:32px 24px}}
   @media(max-width:700px){.tp-ghost{width:44px}.tp-web{width:76px}.tp-spider.s2{display:none}.tp-bat{width:42px}}
   @media(prefers-reduced-motion:reduce){.tp-layer,.tp-spider{display:none}}
 </style>
@@ -933,6 +984,101 @@
         layer.appendChild(bt);
       }
     }
+  }
+
+  /* ---------- Navidad: gorro, luces y regalos ---------- */
+  var GIFT = function(w, c, r){ return '<svg class="tp-gift" width="'+w+'" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="15" width="30" height="22" rx="3" fill="'+c+'"/><rect x="3" y="10" width="34" height="8" rx="2.5" fill="'+c+'"/><rect x="17.5" y="10" width="5" height="27" fill="'+r+'"/><path d="M20 10c-3-6-10-7-10-2.5 0 3 6 2.5 10 2.5zM20 10c3-6 10-7 10-2.5 0 3-6 2.5-10 2.5z" fill="'+r+'"/><rect x="3" y="10" width="34" height="3" rx="1.5" fill="#fff" opacity=".18"/></svg>'; };
+  var SANTA = '<svg viewBox="0 0 40 34" aria-hidden="true"><path d="M6 26C9 12 18 4 28 6c4 1 6 5 7 10-3-2-6-2-8 0 1 4 0 7-2 10z" fill="#C8373E"/><rect x="3" y="23" width="26" height="8" rx="4" fill="#fff" stroke="#E6E1DA"/><circle cx="35" cy="17" r="4.5" fill="#fff" stroke="#E6E1DA"/></svg>';
+  if (key === 'navidad'){
+    var brand2 = document.querySelector('header .brand');
+    if (brand2){ var sh = el('span', 'tp-santa', SANTA); sh.setAttribute('aria-hidden','true'); brand2.appendChild(sh); }
+
+    // Guirnalda de luces debajo del encabezado
+    var head = document.querySelector('header');
+    if (head && !reduce){
+      var cols = ['#E8935B','#FFD27A','#4F8B5C','#C8373E','#5BA4C8'], bulbs = '', n = 34;
+      for (var bI = 0; bI < n; bI++){ var x = (bI + .5) * (1000 / n); bulbs += '<ellipse class="bulb" cx="'+x.toFixed(1)+'" cy="'+(12 + (bI % 2 ? 2 : 0))+'" rx="4.2" ry="5.6" fill="'+cols[bI % cols.length]+'"/>'; }
+      var lights = el('div', 'tp-lights', '<svg viewBox="0 0 1000 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 Q 15 11 29.4 5 T 58.8 5 T 88.2 5 T 117.6 5 T 147 5 T 176.4 5 T 205.8 5 T 235.2 5 T 264.6 5 T 294 5 T 323.4 5 T 352.8 5 T 382.2 5 T 411.6 5 T 441 5 T 470.4 5 T 499.8 5 T 529.2 5 T 558.6 5 T 588 5 T 617.4 5 T 646.8 5 T 676.2 5 T 705.6 5 T 735 5 T 764.4 5 T 793.8 5 T 823.2 5 T 852.6 5 T 882 5 T 911.4 5 T 940.8 5 T 970.2 5 T 1000 5" stroke="#2E4A40" stroke-width="1.4" fill="none" opacity=".55"/>' + bulbs + '</svg>');
+      lights.setAttribute('aria-hidden','true');
+      head.parentNode.insertBefore(lights, head.nextSibling);
+    }
+
+    // Regalos junto al teléfono del hero
+    var hv2 = document.querySelector('.hero-visual');
+    if (hv2){
+      var gf = el('span', 'tp-deco tp-gifts', GIFT(small ? 34 : 46, '#C8373E', '#FFD27A') + GIFT(small ? 26 : 34, '#2A626C', '#E8935B') + GIFT(small ? 22 : 28, '#4F8B5C', '#fff'));
+      css(gf, { left: small ? '190px' : '230px', bottom: small ? '0px' : '-8px', zIndex: 3 });
+      hv2.appendChild(gf);
+    }
+    // Regalos en el llamado final
+    var fin2 = document.querySelector('.final');
+    if (fin2){
+      var gf2 = el('span', 'tp-deco tp-gifts', GIFT(40, '#C8373E', '#FFD27A') + GIFT(56, '#fff', '#C8373E') + GIFT(34, '#E8935B', '#fff'));
+      css(gf2, { right: '28px', bottom: '18px', zIndex: 2 }); fin2.appendChild(gf2);
+    }
+  }
+
+  /* ---------- Sección especial de temporada (Navidad / Año nuevo) ---------- */
+  var WA = 'https://wa.me/573052384189?text=';
+  var SEC = {
+    navidad: {
+      bg:'#1E5B44', side:'#F3F8F4', eyebrow:'Especial de Navidad',
+      title:'El regalo que se usa todos los días.',
+      lead:'Si alguien que quieres vive con diabetes, regálale orden y tranquilidad: su glucosa, sus medicamentos y sus citas en un solo lugar.',
+      items:[
+        ['i-gift','Fácil de regalar','Al pagar, escribe el correo de la persona que lo va a usar: el acceso le llega a ese correo.'],
+        ['i-users','Para toda la familia','Con varios perfiles, quien cuida puede llevar el control de mamá, papá o la pareja en el mismo celular.'],
+        ['i-devices','Sin complicaciones','Se instala en el celular o el computador, con letra clara y botones grandes.']
+      ],
+      cta:'Regalar DiaRitmo 360', cta2:'Te ayudamos a regalarlo', cta2href: WA + encodeURIComponent('Hola, quiero regalar DiaRitmo 360 en Navidad'),
+      sideEyebrow:'Diciembre sin descontrol', sideTitle:'Las fiestas también se registran.',
+      sideLead:'Novenas, cenas y viajes cambian la rutina. Tres ideas para que tu control no se pierda:',
+      tips:[
+        ['i-drop','Mide antes y después','Anota tu glucosa antes y después de las comidas de fiesta para ver cómo te caen.'],
+        ['i-clock','Respeta tus horarios','Aunque cambie la rutina, marca cada toma de tus medicamentos en la app.'],
+        ['i-print','Llega listo a enero','Lleva a tu primera cita del año el reporte de diciembre.']
+      ],
+      note:'Ideas generales de organización. Sigue siempre las indicaciones de tu médico.'
+    },
+    anonuevo: {
+      bg:'#2A626C', side:'#F4F7F6', eyebrow:'Propósito ' + nextYear,
+      title:'Este año, tu control empieza el día uno.',
+      lead:'Los propósitos funcionan cuando son pequeños y diarios. Un registro a la vez, sin complicarte.',
+      items:[
+        ['i-drop','Un registro al día','Anotar tu glucosa toma segundos y el calendario se pinta solo.'],
+        ['i-chart','Mira tu avance','Las gráficas de tendencia te muestran cómo vas en 7, 30 y 90 días.'],
+        ['i-print','Llega listo a tu cita','Lleva tu reporte a la primera consulta del año.']
+      ],
+      cta:'Empezar ' + nextYear + ' con DiaRitmo', cta2:'Probar la demo gratis', cta2href: DEMO,
+      sideEyebrow:'Tu primera semana', sideTitle:'Tres pasos para arrancar.',
+      sideLead:'Así se vuelve un hábito:',
+      tips:[
+        ['i-user','Configura tu perfil','Pon las metas que te indicó tu médico y tu contacto de emergencia.'],
+        ['i-pill','Agrega tus medicamentos','Con sus horarios, para marcar cada toma.'],
+        ['i-cal','Anota tu próxima cita','Y llévala con tus registros del mes.']
+      ],
+      note:'DiaRitmo 360 no reemplaza a tu médico.'
+    }
+  }[key];
+  var trustSec = document.querySelector('section.trust');
+  if (SEC && trustSec){
+    var ico = function(id){ return '<span class="ic"><svg class="i"><use href="#' + id + '"/></svg></span>'; };
+    var sec = el('section', 'tp-sec');
+    sec.setAttribute('aria-label', SEC.eyebrow);
+    sec.style.setProperty('--tp-sec-bg', SEC.bg);
+    sec.style.setProperty('--tp-side-bg', SEC.side);
+    sec.innerHTML = '<div class="wrap"><div class="tp-box reveal in">' +
+      '<div class="tp-main">' + (key === 'navidad' ? '<span class="tp-flakes" aria-hidden="true">' + SVG.flake + '</span>' : '') +
+        '<span class="eyebrow">' + SEC.eyebrow + '</span><h2>' + SEC.title + '</h2><p>' + SEC.lead + '</p>' +
+        '<ul class="tp-list">' + SEC.items.map(function(it){ return '<li>' + ico(it[0]) + '<span><b>' + it[1] + '</b>' + it[2] + '</span></li>'; }).join('') + '</ul>' +
+        '<div class="ctas"><a class="btn btn-light hotmart-fb hotmart__button-checkout" href="' + HOTMART + '">' + SEC.cta + ' <svg class="i"><use href="#i-arrow"/></svg></a>' +
+        '<a class="btn btn-outline-light" href="' + SEC.cta2href + '" target="_blank" rel="noopener">' + SEC.cta2 + '</a></div>' +
+      '</div>' +
+      '<div class="tp-side"><span class="eyebrow">' + SEC.sideEyebrow + '</span><h3>' + SEC.sideTitle + '</h3><p>' + SEC.sideLead + '</p>' +
+        '<ul class="tp-tips">' + SEC.tips.map(function(it){ return '<li>' + ico(it[0]) + '<span><b>' + it[1] + '</b>' + it[2] + '</span></li>'; }).join('') + '</ul>' +
+        '<small>' + SEC.note + '</small></div>' +
+    '</div></div>';
+    trustSec.parentNode.insertBefore(sec, trustSec.nextSibling);
   }
 
   /* ---------- Partículas suaves ---------- */
