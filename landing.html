@@ -1111,15 +1111,8 @@
 </script>
 <!-- ===================== FIN TEMPORADAS ===================== -->
 
-<!-- Pago de Hotmart en ventana emergente (sin la hoja de estilos de Hotmart para no alterar el diseño de los botones).
-     Si el script no carga, los enlaces abren el pago de Hotmart normalmente. -->
-<script>
-  (function(){
-    var s = document.createElement('script');
-    s.src = 'https://static.hotmart.com/checkout/widget.min.js';
-    s.async = true;
-    document.head.appendChild(s);
-  })();
-</script>
+<!-- Pago de Hotmart: enlaces directos al checkout.
+     El widget de Hotmart (static.hotmart.com/checkout/widget.min.js) se quitó el 2 dic 2026:
+     si su prueba de conexión a api-checkout-vue.hotmart.com falla, borra TODOS los botones de pago. -->
 </body>
 </html>
