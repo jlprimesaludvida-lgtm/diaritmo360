@@ -180,14 +180,14 @@
   .feat h3{font-size:1.02rem;margin-bottom:6px}
   .feat p{font-size:.9rem;color:var(--muted);line-height:1.5}
   /* Novedades de la versión completa */
-  .news{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px}
+  .news{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
   .news-card{display:flex;gap:18px;align-items:flex-start;background:linear-gradient(135deg,#fff 0%,var(--tint-2) 100%);border:1.5px solid var(--marine);border-radius:18px;padding:24px 24px}
   .news-card .ic{width:48px;height:48px;border-radius:14px;background:var(--marine);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .news-card .ic .i{width:24px;height:24px}
   .news-card h3{font-size:1.06rem;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .news-card p{font-size:.92rem;color:var(--muted);line-height:1.5}
   .tag-new{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--coral);color:#fff;border-radius:999px;padding:2px 9px}
-  @media(max-width:760px){.news{grid-template-columns:1fr}}
+  @media(max-width:980px){.news{grid-template-columns:1fr}}
   @media(max-width:1000px){.features{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:560px){.features{grid-template-columns:1fr}}
 
@@ -414,7 +414,7 @@
   <section class="trust">
     <div class="wrap">
       <div class="trust-bar reveal">
-        <div class="trust-item"><div class="ic"><svg class="i"><use href="#i-lock"/></svg></div><div><b>Privado por diseño</b><span>Sin cuentas ni contraseñas. Tu información no se envía a ningún servidor.</span></div></div>
+        <div class="trust-item"><div class="ic"><svg class="i"><use href="#i-lock"/></svg></div><div><b>Privado por diseño</b><span>Sin cuentas ni contraseñas. Tu información se queda en tu dispositivo y solo sale, cifrada, si decides compartirla con un familiar.</span></div></div>
         <div class="trust-item"><div class="ic"><svg class="i"><use href="#i-steth"/></svg></div><div><b>Con las metas de tu médico</b><span>El semáforo usa los rangos que te indicó tu equipo de salud.</span></div></div>
         <div class="trust-item"><div class="ic"><svg class="i"><use href="#i-devices"/></svg></div><div><b>Se instala donde la uses</b><span>En tu celular, tablet o computador, como cualquier app.</span></div></div>
         <div class="trust-item"><div class="ic"><svg class="i"><use href="#i-card"/></svg></div><div><b>Compra protegida</b><span>Pago seguro procesado por Hotmart.</span></div></div>
@@ -490,6 +490,7 @@
       <div class="news">
         <div class="news-card reveal"><div class="ic"><svg class="i"><use href="#i-chart"/></svg></div><div><h3>Gráficas de tendencia <span class="tag-new">Nuevo</span></h3><p>Mira cómo van tus promedios en los últimos 7, 30 y 90 días. Llegas a tu cita con la tendencia completa, no con un número suelto.</p></div></div>
         <div class="news-card reveal"><div class="ic"><svg class="i"><use href="#i-users"/></svg></div><div><h3>Varios perfiles <span class="tag-new">Nuevo</span></h3><p>Lleva el control de hasta 6 personas en el mismo celular o computador. Ideal si cuidas a tu mamá, a tu papá o a tu pareja.</p></div></div>
+        <div class="news-card reveal"><div class="ic"><svg class="i"><use href="#i-devices"/></svg></div><div><h3>Monitoreo familiar <span class="tag-new">Nuevo</span></h3><p>Tu hija, tu hijo o quien te cuida ve tus glucosas, tus medicamentos del día y tus citas desde su propio celular, con un enlace privado y cifrado.</p></div></div>
       </div>
     </div>
   </section>
@@ -523,7 +524,7 @@
           <h2 style="margin-top:12px">Un producto pensado con responsabilidad.</h2>
           <p class="lead">Tu salud merece una herramienta seria. Por eso DiaRitmo 360 cuida tu información y siempre te orienta hacia tu equipo médico.</p>
           <ul class="safe-list">
-            <li><div class="ic"><svg class="i"><use href="#i-lock"/></svg></div><div><b>Tu información es solo tuya</b><span>Todo se guarda en tu propio dispositivo. No pedimos cuentas, correos ni contraseñas para usar la app.</span></div></li>
+            <li><div class="ic"><svg class="i"><use href="#i-lock"/></svg></div><div><b>Tu información es solo tuya</b><span>Todo se guarda en tu propio dispositivo. No pedimos cuentas, correos ni contraseñas para usar la app. Si activas el monitoreo familiar, los datos se cifran antes de salir y solo los lee quien tenga tu enlace.</span></div></li>
             <li><div class="ic"><svg class="i"><use href="#i-alert"/></svg></div><div><b>Alertas claras</b><span>Los valores bajos (menos de 70) y altos (más de 180) se destacan para que no pasen desapercibidos.</span></div></li>
             <li><div class="ic"><svg class="i"><use href="#i-steth"/></svg></div><div><b>Tu médico siempre primero</b><span>La app no diagnostica ni cambia tu tratamiento: organiza tu información para que converses mejor con tu equipo de salud.</span></div></li>
             <li><div class="ic"><svg class="i"><use href="#i-download"/></svg></div><div><b>Respaldo en tus manos</b><span>Descarga una copia de tus datos cuando quieras y restáurala si cambias de dispositivo.</span></div></li>
@@ -543,7 +544,7 @@
         <div>
           <span class="eyebrow">Pruébala sin compromiso</span>
           <h2 style="margin-top:10px">Usa la demo gratuita antes de decidir.</h2>
-          <p>Es la misma app: registra tu glucosa, usa el calendario, la agenda y los hábitos. Los datos de la demo se borran cada 3 días. Con la versión completa tu historial se guarda sin límite y tienes además el reporte para tu médico, el respaldo, los recordatorios, las gráficas de tendencia y varios perfiles.</p>
+          <p>Es la misma app: registra tu glucosa, usa el calendario, la agenda y los hábitos. Los datos de la demo se borran cada 3 días. Con la versión completa tu historial se guarda sin límite y tienes además el reporte para tu médico, el respaldo, los recordatorios, las gráficas de tendencia, varios perfiles y el monitoreo familiar.</p>
         </div>
         <a class="btn btn-ghost" href="demo.html" target="_blank" rel="noopener"><svg class="i"><use href="#i-play"/></svg> Abrir la demo</a>
       </div>
@@ -558,12 +559,13 @@
         <h2>Resolvemos tus dudas.</h2>
       </div>
       <div class="faq">
-        <details class="reveal"><summary>¿Dónde se guardan mis datos?</summary><p>En tu propio dispositivo, dentro del navegador. No se envían a ningún servidor. Te recomendamos descargar un respaldo de vez en cuando desde tu perfil; así puedes restaurar tus datos si cambias de celular o computador.</p></details>
+        <details class="reveal"><summary>¿Dónde se guardan mis datos?</summary><p>En tu propio dispositivo, dentro del navegador. No se envían a ningún servidor, salvo que actives el monitoreo familiar: en ese caso se envía un resumen cifrado en tu dispositivo, que solo puede leer la persona a quien le das el enlace. Te recomendamos descargar un respaldo de vez en cuando desde tu perfil; así puedes restaurar tus datos si cambias de celular o computador.</p></details>
         <details class="reveal"><summary>¿Puedo instalarla en mi celular y en mi computador?</summary><p>Sí. Funciona en celulares y tablets Android o iPhone y en computadores Windows o Mac. Se instala como una app desde el navegador y queda con su propio ícono. Cada dispositivo guarda sus propios datos; con el respaldo puedes pasarlos de uno a otro.</p></details>
         <details class="reveal"><summary>¿Reemplaza a mi médico?</summary><p>No. DiaRitmo 360 es una herramienta de registro y organización. No diagnostica ni modifica tu tratamiento. Su objetivo es que llegues a tu consulta con información clara y completa.</p></details>
         <details class="reveal"><summary>¿Sirve para diabetes tipo 1, tipo 2 o prediabetes?</summary><p>Sí. Puedes configurar tu tipo de diabetes y las metas de glucosa que te indicó tu médico; el semáforo se ajusta a esas metas.</p></details>
         <details class="reveal"><summary>¿Es difícil de usar?</summary><p>No. Registrar una lectura toma segundos y todo está en español, con letras claras y botones grandes. Puedes probarlo tú mismo en la demo gratuita.</p></details>
         <details class="reveal"><summary>¿Cómo recibo la app después de comprar?</summary><p>El pago se hace de forma segura en Hotmart. Al confirmarse, recibes en tu correo el acceso a tu DiaRitmo 360.</p></details>
+        <details class="reveal"><summary>¿Un familiar puede ver mis glucosas desde su celular?</summary><p>Sí, con la versión completa. En tu perfil activas el monitoreo familiar y le envías un enlace por WhatsApp. Desde su celular verá tus glucosas de hoy y de la última semana, los avisos de valores bajos o altos, tus medicamentos del día y tus próximas citas. Solo puede mirar, no cambiar nada, y puedes dejar de compartir cuando quieras.</p></details>
         <details class="reveal"><summary>¿Puedo regalarlo?</summary><p>Sí. El acceso llega al correo que escribas al pagar, así que puedes poner el correo de la persona que lo va a usar. Si prefieres entregarlo tú mismo, escríbenos por <a href="https://wa.me/573052384189?text=Hola%2C%20quiero%20regalar%20DiaRitmo%20360" target="_blank" rel="noopener">WhatsApp</a> y te ayudamos. Y si esa persona cuida a alguien más, con varios perfiles puede llevar el control de toda la familia.</p></details>
       </div>
     </div>
@@ -1027,7 +1029,7 @@
       lead:'Si alguien que quieres vive con diabetes, regálale orden y tranquilidad: su glucosa, sus medicamentos y sus citas en un solo lugar.',
       items:[
         ['i-gift','Fácil de regalar','Al pagar, escribe el correo de la persona que lo va a usar: el acceso le llega a ese correo.'],
-        ['i-users','Para toda la familia','Con varios perfiles, quien cuida puede llevar el control de mamá, papá o la pareja en el mismo celular.'],
+        ['i-users','Para toda la familia','Con el monitoreo familiar, los hijos ven desde su celular cómo van las glucosas de mamá o papá.'],
         ['i-devices','Sin complicaciones','Se instala en el celular o el computador, con letra clara y botones grandes.']
       ],
       cta:'Regalar DiaRitmo 360', cta2:'Te ayudamos a regalarlo', cta2href: WA + encodeURIComponent('Hola, quiero regalar DiaRitmo 360 en Navidad'),

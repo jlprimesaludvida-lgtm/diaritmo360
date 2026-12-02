@@ -1072,6 +1072,29 @@
 .reco-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:12px;border-radius:10px;border:1.5px solid var(--blue);color:var(--blue);background:var(--surface);font-weight:700;font-size:14px;text-decoration:none}
 .reco-btn:hover{background:var(--blue-light)}
 .reco-note{font-size:11.5px;color:var(--text-xsoft);line-height:1.45;margin-top:10px}
+
+  /* ── Monitoreo familiar (v2.7) ── */
+  .fam-on { display: flex; gap: 10px; align-items: flex-start; background: var(--green-bg); border-radius: 12px; padding: 11px 12px; font-size: 13px; color: var(--text); line-height: 1.4; }
+  .fam-on b { font-weight: 700; }
+  .fam-on span { font-size: 12px; color: var(--text-soft); }
+  .fam-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); margin-top: 5px; flex-shrink: 0; box-shadow: 0 0 0 4px rgba(47,125,79,.15); }
+  .fam-err { font-size: 12px; color: var(--amber); background: var(--amber-bg); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+  .fam-btns { display: grid; gap: 8px; margin-top: 10px; }
+  .fam-btns button { font: inherit; font-size: 13.5px; font-weight: 700; border-radius: 10px; padding: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .fam-wa { background: #1FA855; color: #fff; border: 0; }
+  .fam-wa .i { width: 17px; height: 17px; }
+  .fam-sec { background: var(--surface); color: var(--blue); border: 1.5px solid var(--border); }
+  .fam-stop { color: var(--text-soft); }
+  .fam-stop.seguro { border-color: var(--red); color: var(--red); }
+  .fam-list { list-style: none; margin: 4px 0 14px; padding: 0; font-size: 12.5px; color: var(--text); }
+  .fam-list li { padding: 5px 0 5px 22px; position: relative; line-height: 1.4; }
+  .fam-list li::before { content: ''; position: absolute; left: 3px; top: 10px; width: 9px; height: 5px; border-left: 2px solid var(--green); border-bottom: 2px solid var(--green); transform: rotate(-45deg); }
+  .fam-priv { font-size: 11.5px; color: var(--text-soft); background: var(--blue-light); border-radius: 10px; padding: 9px 11px; line-height: 1.45; margin-bottom: 12px; }
+  .fam-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-soft); margin-bottom: 5px; }
+  .fam-input { width: 100%; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; color: var(--text); background: var(--surface); margin-bottom: 12px; }
+  .fam-input:focus { outline: none; border-color: var(--blue); }
+  .fam-go { width: 100%; background: var(--blue); color: #fff; border: 0; border-radius: 10px; padding: 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .fam-go:disabled { opacity: .6; }
 </style>
 </head>
 <body>
@@ -1093,7 +1116,7 @@
       <li>Respaldo de tus datos para no perderlos</li>
       <li>Recordatorios de medicamentos y citas</li>
       <li>Gráficas de tendencia de 7, 30 y 90 días</li>
-      <li>Varios perfiles para cuidar a un familiar</li>
+      <li>Varios perfiles para cuidar a un familiar</li><li>Monitoreo familiar desde otro celular</li>
     </ul>
     <a class="btn-buy" href="https://pay.hotmart.com/R106866950E" target="_blank" rel="noopener">Pasar a DiaRitmo 360 Pro</a>
     <button class="btn-continue" onclick="document.getElementById('proModal').classList.remove('open')">Seguir con la demo</button>
@@ -1111,7 +1134,7 @@
       <li>Respaldo de tus datos</li>
       <li>Recordatorios de medicamentos y citas</li>
       <li>Gráficas de tendencia</li>
-      <li>Varios perfiles para cuidar a un familiar</li>
+      <li>Varios perfiles para cuidar a un familiar</li><li>Monitoreo familiar desde otro celular</li>
     </ul>
     <p style="font-size:12.5px;">Importante: el regalo queda guardado en este navegador. Abre siempre la app desde aquí y descarga un respaldo de vez en cuando en Mi perfil.</p>
     <button class="btn-continue" style="background:var(--blue);color:#fff;border-color:var(--blue);" onclick="document.getElementById('regaloModal').classList.remove('open')">Empezar a usarla</button>
@@ -1183,6 +1206,25 @@
       <button onclick="agregarPerfil()">Agregar</button>
     </div>
     <button class="pfm-close" onclick="cerrarPerfiles()">Cerrar</button>
+  </div>
+</div>
+
+<!-- MODAL: MONITOREO FAMILIAR -->
+<div class="pfm-overlay" id="famModal" onclick="if(event.target===this) famCerrar()">
+  <div class="pfm">
+    <h3>Compartir con un familiar</h3>
+    <div class="pfm-sub">Vas a compartir el perfil de <b id="famPerfilNombre"></b>. Tu familiar verá, desde su celular:</div>
+    <ul class="fam-list">
+      <li>Las glucosas de hoy y de los últimos días, con el semáforo</li>
+      <li>Avisos cuando haya un valor bajo o alto</li>
+      <li>Los medicamentos de hoy: tomados y pendientes</li>
+      <li>Tus próximas citas</li>
+    </ul>
+    <div class="fam-priv"><b>Tu privacidad:</b> los datos se cifran en este dispositivo antes de salir. Solo quien tenga el enlace puede verlos, y nadie más puede leerlos, ni siquiera DiaRitmo 360. Puedes dejar de compartir cuando quieras.</div>
+    <label class="fam-label" for="famFamiliar">¿Con quién lo compartes? (opcional)</label>
+    <input class="fam-input" id="famFamiliar" maxlength="30" placeholder="Por ejemplo: mi hija Laura">
+    <button class="fam-go" onclick="famActivar(this)">Activar y obtener el enlace</button>
+    <button class="pfm-close" onclick="famCerrar()">Ahora no</button>
   </div>
 </div>
 
@@ -1599,6 +1641,13 @@
       <button class="add-reading-btn" onclick="abrirPerfiles()">Administrar perfiles</button>
     </div>
 
+    <!-- ── MONITOREO FAMILIAR (v2.7) ── -->
+    <div class="agenda-card" id="famCard">
+      <div class="agenda-card-head"><div class="agenda-card-title"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="9" height="15" rx="2"/><rect x="13" y="7" width="9" height="15" rx="2"/><path d="M6.5 15.5h.01M17.5 18.5h.01M8 9.5l2-2M14 12l2.5-2.5"/></svg> Monitoreo familiar <span class="pro-tag"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Pro</span></div></div>
+      <div class="agenda-hint">Un familiar o cuidador puede ver tus glucosas, tus medicamentos del día y tus citas desde su propio celular, con un enlace de solo lectura.</div>
+      <div id="famEstado"></div>
+    </div>
+
     <!-- ── BACKUP — siempre visible ── -->
     <div class="backup-card" id="backupCard">
       <div class="backup-alert">
@@ -1939,6 +1988,7 @@ const PRO_TEXTOS = {
   respaldo: ['El respaldo es Pro', 'Con la versión Pro descargas y restauras un respaldo de todos tus datos, para no perderlos si cambias de celular.'],
   tendencia: ['Las gráficas de tendencia son Pro', 'Con la versión Pro ves cómo cambia tu glucosa en 7, 30 y 90 días y en qué momento del día sube más.'],
   perfiles: ['Varios perfiles es Pro', 'Con la versión Pro llevas en la misma app el control de un familiar, cada uno con su calendario, medicamentos, citas y reporte.'],
+  familia: ['El monitoreo familiar es Pro', 'Con la versión Pro un familiar o cuidador ve tus glucosas, tus medicamentos del día y tus citas desde su propio celular, con un enlace privado.'],
   recordatorios: ['Los recordatorios son Pro', 'Con la versión Pro la app te avisa a la hora de cada medicamento y una hora antes de tus citas.']
 };
 function abrirPro(cual){
@@ -4091,7 +4141,7 @@ function renderFaq(){
 // ARRANQUE
 // ═══════════════════════════════════════
 (function init(){
-  const APP_VERSION = '2.6';
+  const APP_VERSION = '2.7';
   // Al cambiar de versión NO se borran los datos del usuario: solo se registra la versión.
   // Si en el futuro cambia la estructura de los datos, aquí va una migración que los convierta.
   if(store.getItem('diaritmo_version') !== APP_VERSION){
@@ -4104,6 +4154,206 @@ function renderFaq(){
   updateBackupLastSaved();
   renderPerfilesUI();
 })();
+
+// ═══════════════════════════════════════
+// MONITOREO FAMILIAR (v2.7) — un familiar ve los datos desde su propio celular
+// Los datos se cifran AQUÍ (AES-GCM 256) antes de subir. La llave solo viaja
+// dentro del enlace (#...), así que el servidor guarda datos que no puede leer.
+// Servidor: Supabase (MemberApp solo permite conexiones a *.supabase.co).
+// ═══════════════════════════════════════
+const FAM_SB_URL = 'https://minfpodemkgqklenelyc.supabase.co';
+const FAM_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pbmZwb2RlbWtncWtsZW5lbHljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDIyNTgsImV4cCI6MjExMTgxODI1OH0.wt0sX3OxhNz8-vYE_RBAPMzdc60Jc-Z4dEH2GnZo_yI';
+const FAM_PANEL  = 'https://jlprimesaludvida-lgtm.github.io/diaritmo360/monitor.html';
+const FAM_KEY    = 'diaritmo_compartir';
+let famTimer = null, famEnviando = false, famPendiente = false, famError = '';
+
+function famBloqueado(){ return (typeof esPro === 'function') && !esPro(); }
+function famLeer(){ try{ const c = JSON.parse(store.getItem(FAM_KEY) || 'null'); return (c && c.id && c.secret && c.key) ? c : null; }catch(e){ return null; } }
+function famGuardar(c){ if(c) store.setItem(FAM_KEY, JSON.stringify(c)); else store.removeItem(FAM_KEY); }
+function famB64u(bytes){ let s=''; bytes.forEach(b=>s+=String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function famAzar(n){ const a = new Uint8Array(n); crypto.getRandomValues(a); return famB64u(a); }
+function famEnlace(c){ return FAM_PANEL + '#' + c.id + '.' + c.key; }
+function famListo(){ return FAM_SB_URL.indexOf('__') !== 0 && !!(window.crypto && crypto.subtle); }
+
+// ¿Qué perfil se comparte? Si la app aún no tiene varios perfiles, se usa '_unico'.
+function famPerfilRef(){ return store.getItem(PERFILES_KEY) === null ? '_unico' : leerPerfiles().activo; }
+function famBlobPerfil(c){
+  const idxRaw = store.getItem(PERFILES_KEY);
+  let ref = c.perfil;
+  if(idxRaw !== null && ref === '_unico'){            // se crearon perfiles después de activar: el original es el primero
+    const idx = leerPerfiles(); ref = idx.lista[0].id; c.perfil = ref; famGuardar(c);
+  }
+  const activo = idxRaw === null ? '_unico' : leerPerfiles().activo;
+  if(ref === activo) return JSON.parse(blobPerfilActivo());
+  try{ return JSON.parse(store.getItem('diaritmo_p_' + ref) || 'null'); }catch(e){ return null; }
+}
+function famNombrePerfil(c){
+  const idxRaw = store.getItem(PERFILES_KEY);
+  if(idxRaw !== null && c.perfil !== '_unico'){ const p = leerPerfiles().lista.find(x=>x.id===c.perfil); if(p) return p.nombre; }
+  const b = famBlobPerfil(c); let pr = {};
+  try{ pr = JSON.parse((b && b.diaritmo_profile) || '{}') || {}; }catch(e){}
+  return pr.nombre || 'Mi perfil';
+}
+
+// Arma el resumen que ve el familiar (solo lo necesario, últimos 90 días)
+function famResumen(c){
+  const b = famBlobPerfil(c);
+  if(!b) return null;
+  const j = (k, def)=>{ try{ return JSON.parse(b[k] || def) || JSON.parse(def); }catch(e){ return JSON.parse(def); } };
+  const d = j('diaritmo_data','{}'), pr = j('diaritmo_profile','{}'), meds = j('diaritmo_meds','[]'), ct = j('diaritmo_citas','[]'), tm = j('diaritmo_tomas','{}');
+  const hoy = new Date(), corte = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 90);
+  const ck = dateKey(corte.getFullYear(), corte.getMonth(), corte.getDate());
+  const c7 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 7), k7 = dateKey(c7.getFullYear(), c7.getMonth(), c7.getDate());
+  const k30 = (()=>{ const x = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 30); return dateKey(x.getFullYear(), x.getMonth(), x.getDate()); })();
+  const lecturas = {};
+  Object.keys(d).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k) && k >= ck).forEach(k=>{
+    const r = d[k] || {}, o = {};
+    MOMENTOS.forEach(m=>{ if(r[m]) o[m] = Number(r[m]); });
+    if(Array.isArray(r.symptoms) && r.symptoms.length) o.s = r.symptoms.slice(0, 12);
+    if(r.notes) o.n = String(r.notes).slice(0, 300);
+    if(Object.keys(o).length) lecturas[k] = o;
+  });
+  const tomas = {};
+  Object.keys(tm).filter(k=>k >= k7).forEach(k=>{ tomas[k] = Object.keys(tm[k] || {}).filter(x=>tm[k][x]); });
+  return {
+    v: 1, gen: new Date().toISOString(),
+    nombre: pr.nombre || famNombrePerfil(c), tipo: pr.tipo || '',
+    metas: { ayunas: pr.metaAyunas || META_DEFAULT.ayunas, post: pr.metaPost || META_DEFAULT.post, noche: pr.metaNoche || META_DEFAULT.noche },
+    medico: pr.medico || '', telmedico: pr.telmedico || '',
+    lecturas: lecturas,
+    meds: (Array.isArray(meds) ? meds : []).map(m=>({ id: m.id, name: m.name, dose: m.dose || '', horas: Array.isArray(m.horas) ? m.horas : [] })),
+    tomas: tomas,
+    citas: (Array.isArray(ct) ? ct : []).filter(x=>x && x.fecha >= k30).map(x=>({ fecha: x.fecha, hora: x.hora || '', titulo: x.titulo || '', lugar: x.lugar || '' })).slice(0, 40)
+  };
+}
+
+async function famCifrar(obj, keyB64u){
+  const raw = Uint8Array.from(atob(keyB64u.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((keyB64u.length + 3) % 4)), ch=>ch.charCodeAt(0));
+  const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+  const iv = new Uint8Array(12); crypto.getRandomValues(iv);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(JSON.stringify(obj))));
+  return famB64u(iv) + '.' + famB64u(ct);
+}
+async function famRpc(fn, body){
+  const r = await fetch(FAM_SB_URL + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': FAM_SB_KEY, 'Authorization': 'Bearer ' + FAM_SB_KEY },
+    body: JSON.stringify(body)
+  });
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// Envía el resumen cifrado. Devuelve true si quedó arriba.
+async function famSincronizar(){
+  const c = famLeer();
+  if(!c || famBloqueado() || !famListo()) return false;
+  if(famEnviando){ famPendiente = true; return false; }
+  if(!navigator.onLine){ famError = 'Sin internet: se enviará cuando vuelva la conexión.'; famPintar(); return false; }
+  famEnviando = true;
+  try{
+    const res = famResumen(c);
+    if(!res) throw new Error('sin datos');
+    const payload = await famCifrar(res, c.key);
+    const ok = await famRpc('share_put', { p_id: c.id, p_secret: c.secret, p_payload: payload });
+    if(ok !== true) throw new Error('rechazado');
+    c.ultimo = new Date().toISOString(); famGuardar(c); famError = '';
+    return true;
+  }catch(e){
+    famError = 'No se pudo actualizar. Se intentará de nuevo.';
+    return false;
+  }finally{
+    famEnviando = false; famPintar();
+    if(famPendiente){ famPendiente = false; famProgramar(1500); }
+  }
+}
+function famProgramar(ms){
+  if(!famLeer()) return;
+  clearTimeout(famTimer);
+  famTimer = setTimeout(famSincronizar, ms == null ? 4000 : ms);
+}
+
+// Cada vez que la app guarda algo de un perfil, se programa un envío
+(function(){
+  const set0 = store.setItem, rem0 = store.removeItem;
+  const vigila = k => PERFIL_KEYS.indexOf(k) >= 0 || String(k).indexOf('diaritmo_p_') === 0 || k === PERFILES_KEY;
+  store.setItem = (k, v)=>{ set0(k, v); if(vigila(k)) famProgramar(); };
+  store.removeItem = k=>{ rem0(k); if(vigila(k)) famProgramar(); };
+  window.addEventListener('online', ()=>famProgramar(1000));
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') famProgramar(1500); });
+  setInterval(()=>{ if(document.visibilityState === 'visible') famProgramar(0); }, 15 * 60 * 1000);   // mantiene la hora al día
+})();
+
+// ── Interfaz ──
+function famHace(iso){
+  if(!iso) return 'aún no';
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if(m < 1) return 'hace un momento';
+  if(m < 60) return 'hace ' + m + ' min';
+  const h = Math.round(m / 60);
+  if(h < 24) return 'hace ' + h + (h === 1 ? ' hora' : ' horas');
+  const d = Math.round(h / 24); return 'hace ' + d + (d === 1 ? ' día' : ' días');
+}
+function famPintar(){
+  const box = document.getElementById('famEstado');
+  if(!box) return;
+  const c = famLeer();
+  if(!c){
+    box.innerHTML = '<button class="add-reading-btn" onclick="famAbrir()">Compartir con un familiar</button>';
+    return;
+  }
+  box.innerHTML =
+    '<div class="fam-on"><span class="fam-dot"></span><div><b>Compartiendo el perfil de ' + esc(famNombrePerfil(c)) + '</b>' +
+    (c.familiar ? ' con ' + esc(c.familiar) : '') + '<br><span>Última actualización: ' + famHace(c.ultimo) + '</span></div></div>' +
+    (famError ? '<div class="fam-err">' + esc(famError) + '</div>' : '') +
+    '<div class="fam-btns"><button class="fam-wa" onclick="famWhatsApp()">' + I.msg + ' Enviar el enlace por WhatsApp</button>' +
+    '<button class="fam-sec" onclick="famCopiar()">Copiar enlace</button>' +
+    '<button class="fam-sec fam-stop" onclick="famDetener(this)">Dejar de compartir</button></div>';
+}
+function famAbrir(){
+  if(famBloqueado()){ abrirPro('familia'); return; }
+  if(!famListo()){ showToast('El monitoreo familiar aún no está disponible en este navegador'); return; }
+  const n = famPerfilRef() === '_unico' ? ((profile && profile.nombre) || 'tu perfil') : (leerPerfiles().lista.find(p=>p.id===leerPerfiles().activo) || {}).nombre;
+  document.getElementById('famPerfilNombre').textContent = n || 'tu perfil';
+  document.getElementById('famFamiliar').value = '';
+  document.getElementById('famModal').classList.add('open');
+}
+function famCerrar(){ document.getElementById('famModal').classList.remove('open'); }
+async function famActivar(btn){
+  if(famBloqueado()){ famCerrar(); abrirPro('familia'); return; }
+  btn.disabled = true; btn.textContent = 'Activando…';
+  const c = { id: famAzar(18), secret: famAzar(24), key: famAzar(32), perfil: famPerfilRef(),
+              familiar: (document.getElementById('famFamiliar').value || '').trim().slice(0, 30), desde: new Date().toISOString(), ultimo: null };
+  famGuardar(c);
+  const ok = await famSincronizar();
+  btn.disabled = false; btn.textContent = 'Activar y obtener el enlace';
+  if(!ok){ famGuardar(null); famPintar(); showToast('No se pudo activar. Revisa tu conexión a internet e inténtalo de nuevo.'); return; }
+  famCerrar(); famPintar();
+  showToast('Listo. Ahora envíale el enlace a tu familiar');
+}
+function famTextoEnlace(c){
+  return 'Hola' + (c.familiar ? ' ' + c.familiar : '') + '. Te comparto mi control de glucosa de DiaRitmo 360 para que puedas verlo desde tu celular. ' +
+         'Guarda este enlace y no lo compartas con nadie más: ' + famEnlace(c);
+}
+function famWhatsApp(){ const c = famLeer(); if(!c) return; window.open('https://wa.me/?text=' + encodeURIComponent(famTextoEnlace(c)), '_blank'); }
+function famCopiar(){
+  const c = famLeer(); if(!c) return;
+  const t = famEnlace(c);
+  const ok = ()=>showToast('Enlace copiado');
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, ()=>prompt('Copia este enlace:', t));
+  else prompt('Copia este enlace:', t);
+}
+async function famDetener(btn){
+  if(btn.dataset.seguro !== '1'){ btn.dataset.seguro = '1'; btn.textContent = '¿Seguro? Toca de nuevo para dejar de compartir'; btn.classList.add('seguro'); return; }
+  const c = famLeer(); if(!c) return;
+  btn.disabled = true; btn.textContent = 'Deteniendo…';
+  try{ await famRpc('share_delete', { p_id: c.id, p_secret: c.secret }); }
+  catch(e){ btn.disabled = false; btn.dataset.seguro = ''; btn.classList.remove('seguro'); btn.textContent = 'Dejar de compartir'; showToast('Necesitas internet para dejar de compartir'); return; }
+  clearTimeout(famTimer); famGuardar(null); famError = ''; famPintar();
+  showToast('Dejaste de compartir. El enlace anterior ya no funciona');
+}
+famPintar();
+if(famLeer()) famProgramar(2000);
 </script>
 </body>
 </html>
