@@ -1,0 +1,16 @@
+name: Mantener activo Supabase (monitoreo familiar)
+on:
+  schedule:
+    - cron: '17 14 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta liviana a Supabase
+        run: |
+          curl -fsS -X POST 'https://minfpodemkgqklenelyc.supabase.co/rest/v1/rpc/share_get' \
+            -H 'Content-Type: application/json' \
+            -H 'apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pbmZwb2RlbWtncWtsZW5lbHljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDIyNTgsImV4cCI6MjExMTgxODI1OH0.wt0sX3OxhNz8-vYE_RBAPMzdc60Jc-Z4dEH2GnZo_yI' \
+            -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pbmZwb2RlbWtncWtsZW5lbHljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDIyNTgsImV4cCI6MjExMTgxODI1OH0.wt0sX3OxhNz8-vYE_RBAPMzdc60Jc-Z4dEH2GnZo_yI' \
+            -d '{"p_id":"keepalive_ping_000000000"}'
