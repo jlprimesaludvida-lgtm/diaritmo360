@@ -285,6 +285,12 @@
   .moment-tab.has-warn::after { content: '!'; position: absolute; top: 4px; right: 5px; font-size: 9px; line-height: 1; }
   .moment-tab.has-bad::after  { content: '!'; position: absolute; top: 4px; right: 5px; font-size: 9px; line-height: 1; }
 
+  /* Momento aún no habilitado (horario de tomas) */
+  .moment-tab.locked { opacity: .45; border-style: dashed; cursor: not-allowed; }
+  .moment-tab.locked.active { border-color: var(--border); background: var(--surface); color: var(--text-soft); }
+  .mtab-lock { display: none; font-size: 9.5px; font-weight: 700; margin-top: 3px; line-height: 1.2; }
+  .moment-tab.locked .mtab-lock { display: block; }
+
   .input-section {
     background: var(--surface);
     border-radius: var(--radius);
@@ -2540,6 +2546,29 @@ function refreshStatusUI(){
   else                 { msgEl.style.background='var(--red-bg)';   msgEl.style.color='var(--red)';   msgEl.textContent='Nivel alto – consulta a tu médico'; }
 }
 
+/* ── Horario de tomas (solo aplica al día de hoy) ──
+   Ayunas: desde la 1:00 a.m.
+   Antes y Después de comer: se habilitan al registrar la toma en ayunas.
+   Noche: desde las 5:00 p.m.
+   Los días pasados quedan libres para completar o corregir. */
+const HORA_AYUNAS = 1, HORA_NOCHE = 17;
+const MSG_BLOQUEO = {
+  ayunas:  { corto:'Desde 1:00 a.m.', largo:'La toma en ayunas se habilita a la 1:00 a.m.' },
+  antes:   { corto:'Tras ayunas',     largo:'Primero registra tu medida en ayunas' },
+  despues: { corto:'Tras ayunas',     largo:'Primero registra tu medida en ayunas' },
+  noche:   { corto:'Desde 5:00 p.m.', largo:'La toma de la noche se habilita a las 5:00 p.m.' }
+};
+function momentoHabilitado(mo){
+  if(!esHoy(selectedYear, selectedMonth, selectedDay)) return true;
+  const rec = data[dateKey(selectedYear,selectedMonth,selectedDay)] || {};
+  if(rec[mo]) return true;                       // ya registrada: se puede corregir
+  const h = new Date().getHours();
+  if(mo==='ayunas') return h >= HORA_AYUNAS;
+  if(mo==='antes' || mo==='despues') return !!rec.ayunas;
+  if(mo==='noche') return h >= HORA_NOCHE;
+  return true;
+}
+
 /* ── Render + carga de momento ── */
 function updateMomentTabs(){
   const key = dateKey(selectedYear,selectedMonth,selectedDay);
@@ -2549,6 +2578,10 @@ function updateMomentTabs(){
     const badge = document.getElementById('badge-'+mo);
     const val   = rec && rec[mo];
     tab.classList.remove('has-ok','has-warn','has-bad');
+    let lock = tab.querySelector('.mtab-lock');
+    if(!lock){ lock = document.createElement('span'); lock.className='mtab-lock'; tab.appendChild(lock); }
+    lock.textContent = MSG_BLOQUEO[mo].corto;
+    tab.classList.toggle('locked', !momentoHabilitado(mo));
     if(val){
       tab.classList.add('has-'+glucoseStatus(val, mo));
       badge.textContent = val+' mg/dL';
@@ -2565,6 +2598,13 @@ function renderRegister(){
   }
   updateRegDateLabel();
   if(!pickerBuilt) buildPicker();
+  if(!momentoHabilitado(currentMoment)){
+    const libre = MOMENTOS.find(momentoHabilitado);
+    if(libre){
+      currentMoment = libre;
+      document.querySelectorAll('.moment-tab').forEach(b=>b.classList.toggle('active', b.dataset.moment===libre));
+    }
+  }
   loadExistingForMoment();
   updateMomentTabs();
   renderHabitos();
@@ -2579,6 +2619,7 @@ function updateRegDateLabel(){
 }
 
 function setMoment(m, btn){
+  if(!momentoHabilitado(m)){ showToast(MSG_BLOQUEO[m].largo); return; }
   currentMoment = m;
   document.querySelectorAll('.moment-tab').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
@@ -2600,7 +2641,9 @@ function saveReading(){
   if(esFuturo(selectedYear, selectedMonth, selectedDay)){ showToast('No se puede registrar en fechas futuras'); return; }
   if(!pickerVal || pickerVal < 30){ showToast('↕ Desliza las ruedas para ingresar tu medida'); return; }
   if(pickerVal > 599){ showToast('El valor debe estar entre 30 y 599 mg/dL'); return; }
+  if(!momentoHabilitado(currentMoment)){ showToast(MSG_BLOQUEO[currentMoment].largo); return; }
   const key = dateKey(selectedYear,selectedMonth,selectedDay);
+  const eraPrimeraAyunas = currentMoment==='ayunas' && !(data[key] && data[key].ayunas);
   if(!data[key]) data[key] = {};
   data[key][currentMoment] = pickerVal;
   const nota = document.getElementById('notesInput').value.trim();
@@ -2609,7 +2652,9 @@ function saveReading(){
   if(nota) data[key].notas[currentMoment] = nota; else delete data[key].notas[currentMoment];
   if(activeSymptoms.length) data[key].sintomas[currentMoment] = [...activeSymptoms]; else delete data[key].sintomas[currentMoment];
   saveData();
-  showToast('✓ Lectura guardada correctamente');
+  showToast(eraPrimeraAyunas && esHoy(selectedYear,selectedMonth,selectedDay)
+    ? '✓ Ayunas guardada. Ya puedes registrar antes y después de comer'
+    : '✓ Lectura guardada correctamente');
   updateDaySummary();
   updateMomentTabs();
 }
@@ -3520,6 +3565,7 @@ function revisarRecordatorios(){
   if(document.getElementById('screen-calendar').classList.contains('active')) renderUpCitas();
 }
 setInterval(revisarRecordatorios, 30000);
+setInterval(()=>{ try{ updateMomentTabs(); }catch(e){} }, 60000);
 
 document.getElementById('citaModal').addEventListener('click', function(e){
   if(e.target === this) closeCitaModal();
@@ -4141,7 +4187,7 @@ function renderFaq(){
 // ARRANQUE
 // ═══════════════════════════════════════
 (function init(){
-  const APP_VERSION = '2.7';
+  const APP_VERSION = '2.8';
   // Al cambiar de versión NO se borran los datos del usuario: solo se registra la versión.
   // Si en el futuro cambia la estructura de los datos, aquí va una migración que los convierta.
   if(store.getItem('diaritmo_version') !== APP_VERSION){
