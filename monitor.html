@@ -67,6 +67,14 @@
   .day .dot{width:30px;height:30px;border-radius:50%;margin:5px auto 3px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;background:var(--border)}
   .day .dot.ok{background:var(--green)}.day .dot.warn{background:var(--amber)}.day .dot.bad{background:var(--red)}.day .dot.nd{background:var(--surface2);color:var(--xsoft)}
   .day .p{font-size:11px;color:var(--soft)}
+  .day{appearance:none;border:0;background:none;font:inherit;padding:4px 0 6px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .day:hover{background:var(--surface2)}
+  .day.sel{background:var(--surface2);box-shadow:inset 0 0 0 2px var(--blue)}
+  .day:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .hint{font-size:11.5px;color:var(--xsoft);text-align:center;margin-top:8px}
+  .det{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+  .det h3{font-size:14px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+  .det h3 button{appearance:none;border:0;background:none;font:inherit;font-size:12.5px;color:var(--blue);font-weight:700;cursor:pointer}
   .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:11.5px;color:var(--soft)}
   .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
@@ -109,7 +117,7 @@ var MOM_LARGO = {ayunas:'en ayunas', antes:'antes de comer', despues:'después d
 var MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 var DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 var HIPO = 70, HIPER = 180;
-var D = null, ACT = null, ultimoOk = 0;
+var D = null, ACT = null, ultimoOk = 0, SEL = null;
 
 var ICO = {
   alert:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg>',
@@ -277,10 +285,12 @@ function pintar(aviso){
     var r = L[key(d)], s = estadoDia(r), nums = r ? MOMENTOS.filter(function(m){ return r[m]; }).map(function(m){ return r[m]; }) : [];
     nums.forEach(function(v){ vals.push(v); });
     var prom = nums.length ? Math.round(nums.reduce(function(a,b){ return a+b; }, 0) / nums.length) : null;
-    dias += '<div class="day"><div class="d">' + (i === 0 ? 'Hoy' : DIAS[d.getDay()]) + '</div><div class="dot ' + s + '">' + d.getDate() + '</div><div class="p">' + (prom || '—') + '</div></div>';
+    var kd = key(d);
+    dias += '<button type="button" class="day' + (SEL === kd ? ' sel' : '') + '" onclick="verDia(\'' + kd + '\')" aria-pressed="' + (SEL === kd) + '"><div class="d">' + (i === 0 ? 'Hoy' : DIAS[d.getDay()]) + '</div><div class="dot ' + s + '">' + d.getDate() + '</div><div class="p">' + (prom || '—') + '</div></button>';
   }
   html += '<div class="card"><h2>' + ICO.chart + ' Últimos 7 días <small>promedio del día</small></h2><div class="days">' + dias + '</div>' +
           '<div class="legend"><span><i style="background:var(--green)"></i>En meta</span><span><i style="background:var(--amber)"></i>Fuera de meta</span><span><i style="background:var(--red)"></i>Bajo o alto</span><span><i style="background:var(--surface2)"></i>Sin registro</span></div>';
+  html += SEL ? detalleDia(SEL) : '<div class="hint">Toca un día para ver sus mediciones.</div>';
   if(vals.length){
     var prom7 = Math.round(vals.reduce(function(a,b){ return a+b; }, 0) / vals.length);
     var bajos = vals.filter(function(v){ return v < HIPO; }).length, altos = vals.filter(function(v){ return v > HIPER; }).length;
@@ -311,6 +321,36 @@ function pintar(aviso){
   html += '<p class="foot">Estás viendo los datos que <b>' + nombre + '</b> registra en DiaRitmo 360. Los datos viajan cifrados y solo se pueden leer con este enlace: no lo compartas.<br>' +
           'DiaRitmo 360 no reemplaza a un profesional de la salud. <b>Ante una emergencia llama al 123.</b></p>';
   document.getElementById('app').innerHTML = html;
+}
+
+function verDia(k){
+  SEL = (SEL === k) ? null : k;
+  var y = window.scrollY;
+  pintar();
+  window.scrollTo(0, y);
+  var el = document.getElementById('detDia');
+  if(el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function detalleDia(k){
+  var p = k.split('-').map(Number), f = new Date(p[0], p[1]-1, p[2]);
+  var esHoy = k === key(new Date());
+  var r = (D.lecturas || {})[k] || {};
+  var titulo = (esHoy ? 'Hoy, ' : DIAS[f.getDay()] + ' ') + p[2] + ' ' + MESES[p[1]-1];
+  var h = '<div class="det" id="detDia"><h3>' + titulo + '<button type="button" onclick="verDia(\'' + k + '\')">Cerrar</button></h3><div class="moms">';
+  MOMENTOS.forEach(function(m){
+    var v = r[m], s = estado(v, m) || 'nd';
+    h += '<div class="mom ' + s + '"><div class="l">' + MOM_TXT[m] + '</div><div class="v">' + (v || '—') + '</div><div class="u">' + (v ? 'mg/dL' : 'sin dato') + '</div></div>';
+  });
+  h += '</div>';
+  if(r.s && r.s.length) h += '<div class="note"><b>Cómo se sintió:</b> ' + esc(r.s.join(', ')) + '</div>';
+  if(r.n) h += '<div class="note"><b>Nota:</b> ' + esc(r.n) + '</div>';
+  var dosis = 0; (D.meds || []).forEach(function(m){ dosis += (m.horas || []).length; });
+  if(dosis){
+    var tom = ((D.tomas || {})[k] || []).length;
+    h += '<div class="note"><b>Medicamentos:</b> marcó ' + Math.min(tom, dosis) + ' de ' + dosis + ' tomas ese día.</div>';
+  }
+  if(!MOMENTOS.some(function(m){ return r[m]; }) && !(r.s && r.s.length) && !r.n) h += '<div class="empty" style="margin-top:8px">No registró mediciones este día.</div>';
+  return h + '</div>';
 }
 
 cargar();
