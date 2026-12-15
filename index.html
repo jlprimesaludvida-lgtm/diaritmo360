@@ -8,7 +8,16 @@
 <meta name="theme-color" content="#2A626C">
 <meta property="og:title" content="DiaRitmo 360 — Tu control de glucosa, claro y seguro">
 <meta property="og:description" content="Registra tu glucosa, medicamentos, citas y hábitos en un solo lugar. Tus datos se quedan en tu dispositivo.">
-<meta property="og:image" content="https://images.pexels.com/photos/8417438/pexels-photo-8417438.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&fit=crop">
+<link rel="canonical" href="https://jlprimesaludvida-lgtm.github.io/diaritmo360/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:site_name" content="DiaRitmo 360">
+<meta property="og:url" content="https://jlprimesaludvida-lgtm.github.io/diaritmo360/">
+<meta property="og:image" content="https://jlprimesaludvida-lgtm.github.io/diaritmo360/img/og-diaritmo360.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DiaRitmo 360: tu control de glucosa, claro y seguro">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Ccircle cx='250' cy='250' r='220' fill='none' stroke='%232A626C' stroke-width='34'/%3E%3Cpath d='M250 70C232 88 215 125 215 160c0 40 17 70 35 82 18-12 35-42 35-82 0-35-17-72-35-90z' fill='%234F8B5C'/%3E%3Cpath d='M285 240h45l20-40 20 40h35l17-28 18 28h20' fill='none' stroke='%23367C87' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,6 +88,8 @@
   .hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.16em;background:var(--coral);opacity:.35;border-radius:4px;z-index:-1}
   .hero .lead{max-width:48ch;margin-bottom:30px}
   .ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-precio{margin-top:16px;font-size:.98rem;color:var(--muted)}
+  .hero-precio b{color:var(--ink);font-weight:700}
   .checks{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:28px;list-style:none}
   .checks li{display:flex;align-items:center;gap:8px;font-size:.93rem;font-weight:500;color:var(--ink)}
   .checks .i{color:var(--sage);width:20px;height:20px}
@@ -380,6 +391,7 @@
           <a class="btn btn-primary hotmart-fb hotmart__button-checkout" href="https://pay.hotmart.com/R106866950E?checkoutMode=2">Comprar ahora <svg class="i"><use href="#i-arrow"/></svg></a>
           <a class="btn btn-ghost" href="demo.html" target="_blank" rel="noopener"><svg class="i"><use href="#i-play"/></svg> Probar la demo gratis</a>
         </div>
+        <p class="hero-precio"><b>US$29, pago único.</b> Sin mensualidades · Garantía de 7 días</p>
         <ul class="checks">
           <li><svg class="i"><use href="#i-check"/></svg>Tus datos se quedan en tu dispositivo</li>
           <li><svg class="i"><use href="#i-check"/></svg>Celular, tablet o computador</li>
@@ -870,9 +882,9 @@
     halloween:  { start: day(Y,9,1),  end: endOf(day(Y,9,31)), target: day(Y,9,31), cdLabel:'Halloween en', todayLabel:'¡Hoy es Halloween!',
                   bar:'var(--tp-night)', accent:'var(--tp-pumpkin-2)', accentInk:'#2E2347', badge:'Edición Halloween', badgeBg:'#F1ECF8', badgeInk:'#43356A',
                   text:'<b>Truco o trato:</b> que el único susto de este Halloween no sea tu glucosa.', cta:'Empieza hoy', href:HOTMART, particles:'glow', decor:'halloween' },
-    diabetes:   { start: day(Y,10,1), end: endOf(day(Y,10,14)), target: day(Y,10,14), cdLabel:'DiaRitmo 360 Pro gratis en', todayLabel:'Hoy: DiaRitmo 360 Pro gratis',
-                  bar:'#1F5FA8', accent:'#fff', accentInk:'#1F5FA8', badge:'14 de noviembre · Pro gratis por el Día Mundial de la Diabetes', badgeBg:'#E6EEF8', badgeInk:'#1F5FA8',
-                  text:'<b>Solo el 14 de noviembre:</b> abre la demo ese día y la versión Pro queda gratis en tu celular o computador.', cta:'Abrir la demo', href:DEMO, particles:'rings' },
+    diabetes:   { start: day(Y,10,1), end: endOf(day(Y,10,14)), target: day(Y,10,14), cdLabel:'Día Mundial de la Diabetes en', todayLabel:'Hoy es el Día Mundial de la Diabetes',
+                  bar:'#1F5FA8', accent:'#fff', accentInk:'#1F5FA8', badge:'14 de noviembre · Día Mundial de la Diabetes', badgeBg:'#E6EEF8', badgeInk:'#1F5FA8',
+                  text:'<b>Día Mundial de la Diabetes:</b> un buen día para empezar a llevar tu control, un registro a la vez.', cta:'Comprar ahora', href:HOTMART, particles:'rings' },
     blackfriday:{ start: day(Y,10,15), end: endOf(cyberMonday), target: blackFriday, target2: endOf(cyberMonday), cdLabel:'Black Friday en', cd2Label:'Termina en',
                   bar:'#111518', accent:'#E8935B', accentInk:'#111518', badge:'Black Friday · Cyber Monday', badgeBg:'#17262B', badgeInk:'#fff',
                   text:'<b>Black Friday:</b> el mejor momento para empezar tu control de glucosa.', cta:'Comprar ahora', href:HOTMART, particles:null },
@@ -1173,5 +1185,48 @@
 <!-- Pago de Hotmart: enlaces directos al checkout.
      El widget de Hotmart (static.hotmart.com/checkout/widget.min.js) se quitó el 2 dic 2026:
      si su prueba de conexión a api-checkout-vue.hotmart.com falla, borra TODOS los botones de pago. -->
+<script id="origen-js">
+/* Origen de la venta. Comparte la página con ?src=nombre (por ejemplo ?src=reel1 o ?src=whatsapp).
+   Ese nombre viaja a Hotmart como &src=… y lo ves en Hotmart: Informes > Ventas por origen.
+   Hotmart acepta hasta 10 caracteres. También se lee utm_source y, si no hay nada, la red de donde llegó. */
+(function(){
+  'use strict';
+  var KEY = 'dr360_src';
+  function limpiar(v){ return String(v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 10); }
+  var src = '';
+  var m = location.search.match(/[?&](?:src|utm_source)=([^&#]*)/);
+  if (m){ try { src = limpiar(decodeURIComponent(m[1])); } catch(e){ src = limpiar(m[1]); } }
+  if (!src){
+    var r = document.referrer || '';
+    if (/instagram\./.test(r)) src = 'instagram';
+    else if (/facebook\.|fb\.com|fb\.me/.test(r)) src = 'facebook';
+    else if (/tiktok\./.test(r)) src = 'tiktok';
+    else if (/youtube\.|youtu\.be/.test(r)) src = 'youtube';
+    else if (/whatsapp\.|wa\.me/.test(r)) src = 'whatsapp';
+    else if (/google\./.test(r)) src = 'google';
+  }
+  try { if (src) localStorage.setItem(KEY, src); else src = localStorage.getItem(KEY) || ''; } catch(e){}
+  if (!src) src = 'directo';
+  function conSrc(href){
+    try {
+      var u = new URL(href, location.href);
+      if (u.hostname === 'pay.hotmart.com') u.searchParams.set('src', src);
+      else if (/\/demo\.html$/.test(u.pathname)) u.searchParams.set('src', src);
+      else return href;
+      return u.toString();
+    } catch(e){ return href; }
+  }
+  function marcar(raiz){
+    var as = (raiz || document).querySelectorAll('a[href*="pay.hotmart.com"], a[href$="demo.html"]');
+    for (var i = 0; i < as.length; i++) as[i].href = conSrc(as[i].getAttribute('href'));
+  }
+  marcar();
+  // Los botones que aparecen después (barra de temporada) se marcan al hacer clic
+  window.addEventListener('click', function(ev){
+    var a = ev.target.closest && ev.target.closest('a[href]');
+    if (a) a.href = conSrc(a.getAttribute('href'));
+  }, true);
+})();
+</script>
 </body>
 </html>

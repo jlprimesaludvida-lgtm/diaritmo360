@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: '17 14 */3 * *'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -14,3 +16,19 @@ jobs:
             -H 'apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pbmZwb2RlbWtncWtsZW5lbHljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDIyNTgsImV4cCI6MjExMTgxODI1OH0.wt0sX3OxhNz8-vYE_RBAPMzdc60Jc-Z4dEH2GnZo_yI' \
             -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pbmZwb2RlbWtncWtsZW5lbHljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDIyNTgsImV4cCI6MjExMTgxODI1OH0.wt0sX3OxhNz8-vYE_RBAPMzdc60Jc-Z4dEH2GnZo_yI' \
             -d '{"p_id":"keepalive_ping_000000000"}'
+      - uses: actions/checkout@v4
+      - name: Evitar que GitHub apague esta tarea por inactividad
+        # GitHub apaga las tareas programadas de un repositorio público tras 60 días sin cambios.
+        # Si el último cambio tiene 45 días o más, se guarda la fecha en un archivo pequeño.
+        run: |
+          ultimo=$(git log -1 --format=%ct)
+          dias=$(( ( $(date +%s) - ultimo ) / 86400 ))
+          echo "Días desde el último cambio: $dias"
+          if [ "$dias" -ge 45 ]; then
+            date -u +%Y-%m-%dT%H:%M:%SZ > .github/keepalive.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/keepalive.txt
+            git commit -m "Mantener activa la tarea de Supabase"
+            git push
+          fi

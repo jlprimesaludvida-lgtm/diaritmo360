@@ -1129,24 +1129,6 @@
   </div>
 </div>
 
-<!-- MODAL: REGALO DÍA MUNDIAL DE LA DIABETES -->
-<div class="demo-modal-overlay" id="regaloModal">
-  <div class="demo-modal">
-    <h3>¡Feliz Día Mundial de la Diabetes!</h3>
-    <p>Hoy DiaRitmo 360 Pro es tuyo, gratis. Ya quedó activado: tus datos no se vuelven a borrar y tienes todas las funciones.</p>
-    <ul class="pro-list">
-      <li>Historial permanente</li>
-      <li>Reporte para el médico</li>
-      <li>Respaldo de tus datos</li>
-      <li>Recordatorios de medicamentos y citas</li>
-      <li>Gráficas de tendencia</li>
-      <li>Varios perfiles para cuidar a un familiar</li><li>Monitoreo familiar desde otro celular</li>
-    </ul>
-    <p style="font-size:12.5px;">Importante: el regalo queda guardado en este navegador. Abre siempre la app desde aquí y descarga un respaldo de vez en cuando en Mi perfil.</p>
-    <button class="btn-continue" style="background:var(--blue);color:#fff;border-color:var(--blue);" onclick="document.getElementById('regaloModal').classList.remove('open')">Empezar a usarla</button>
-  </div>
-</div>
-
 <!-- DEMO RESET MODAL -->
 <div class="demo-modal-overlay" id="demoResetModal">
   <div class="demo-modal">
@@ -1984,10 +1966,9 @@ if(!store.getItem(LIMPIEZA_LANZAMIENTO)){
 // ═══════════════════════════════════════
 
 // ═══════════════════════════════════════
-// DEMO — funciones Pro y regalo del Día Mundial de la Diabetes
+// DEMO — funciones Pro
 // ═══════════════════════════════════════
 const PRO_KEY = 'diaritmo_pro';
-const DIA_GRATIS = { y: 2026, m: 11, d: 14 };   // 14 de noviembre de 2026 (fecha del dispositivo)
 function esPro(){ return store.getItem(PRO_KEY) === '1'; }
 const PRO_TEXTOS = {
   reporte: ['El reporte para el médico es Pro', 'Con la versión Pro generas el reporte del mes para llevarlo a tu cita, imprimirlo, guardarlo en PDF o compartirlo.'],
@@ -2008,26 +1989,13 @@ function pintarEstadoPro(){
   document.body.classList.toggle('no-pro', !pro);
   const b = document.getElementById('demoBanner');
   if(!b) return;
-  const hoy = new Date();
-  const antes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) < new Date(DIA_GRATIS.y, DIA_GRATIS.m-1, DIA_GRATIS.d);
   if(pro){
     b.className = 'demo-banner is-pro';
     b.textContent = 'DiaRitmo 360 Pro activado: tus datos ya no se borran. Descarga un respaldo de vez en cuando en Mi perfil.';
-  } else if(antes){
-    b.className = 'demo-banner is-aviso';
-    b.innerHTML = 'Este 14 de noviembre, Día Mundial de la Diabetes: abre la app ese día y te quedas con la versión Pro gratis. Mientras tanto es una demo y tus datos se borran cada 3 días.';
   }
 }
-(function(){
-  const h = new Date();
-  const esElDia = h.getFullYear()===DIA_GRATIS.y && h.getMonth()+1===DIA_GRATIS.m && h.getDate()===DIA_GRATIS.d;
-  if(esElDia && !esPro()){
-    store.setItem(PRO_KEY, '1');
-    store.setItem('diaritmo_pro_desde', h.toISOString());
-    setTimeout(function(){ const m = document.getElementById('regaloModal'); if(m) m.classList.add('open'); }, 500);
-  }
-  pintarEstadoPro();
-})();
+// Quien ya tiene Pro (por ejemplo, el regalo del 14 de noviembre de 2026) lo conserva.
+pintarEstadoPro();
 
 const DEMO_LIMIT_MS = 3 * 24 * 60 * 60 * 1000; // 3 días
 (function(){
@@ -2046,6 +2014,15 @@ const DEMO_LIMIT_MS = 3 * 24 * 60 * 60 * 1000; // 3 días
       const modal = document.getElementById('demoResetModal');
       if(modal) modal.classList.add('open');
     }, 400);
+  } else if(DEMO_LIMIT_MS - (ahora - inicio) <= 24 * 60 * 60 * 1000){
+    // Último día: se avisa antes de borrar
+    const horas = Math.max(1, Math.ceil((DEMO_LIMIT_MS - (ahora - inicio)) / 3600000));
+    const b = document.getElementById('demoBanner');
+    if(b){
+      b.className = 'demo-banner is-aviso';
+      b.innerHTML = '<b>Tus datos de prueba se borran en ' + (horas >= 20 ? 'menos de un día' : (horas === 1 ? 'menos de una hora' : 'unas ' + horas + ' horas')) +
+        '.</b> Para conservar tu historial, <a href="https://pay.hotmart.com/R106866950E" target="_blank" rel="noopener">pasa a la versión completa</a>.';
+    }
   }
 })();
 
@@ -4400,6 +4377,22 @@ async function famDetener(btn){
 }
 famPintar();
 if(famLeer()) famProgramar(2000);
+</script>
+<script id="origen-js">
+/* Origen de la venta: la página principal abre la demo con ?src=…; se guarda y se pasa a Hotmart. */
+(function(){
+  var KEY = 'dr360_src', src = '';
+  var m = location.search.match(/[?&](?:src|utm_source)=([^&#]*)/);
+  try { if (m) src = decodeURIComponent(m[1]); } catch(e){ src = m[1]; }
+  src = String(src || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 10);
+  try { if (src) localStorage.setItem(KEY, src); else src = localStorage.getItem(KEY) || ''; } catch(e){}
+  if (!src) src = 'demo';
+  window.addEventListener('click', function(ev){
+    var a = ev.target.closest && ev.target.closest('a[href*="pay.hotmart.com"]');
+    if (!a) return;
+    try { var u = new URL(a.getAttribute('href')); u.searchParams.set('src', src); a.href = u.toString(); } catch(e){}
+  }, true);
+})();
 </script>
 </body>
 </html>
