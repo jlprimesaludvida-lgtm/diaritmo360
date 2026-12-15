@@ -284,7 +284,35 @@
   .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
   .reveal.in{opacity:1;transform:none}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
+  .precio-card{max-width:560px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:36px 32px;text-align:center;box-shadow:0 18px 40px rgba(23,38,43,.08)}
+  .precio-card .monto{font-size:3rem;font-weight:800;color:var(--marine);line-height:1.1;margin:14px 0 4px}
+  .precio-card .monto small{font-size:1rem;font-weight:600;color:var(--muted)}
+  .precio-card .nota{color:var(--muted);font-size:.95rem}
+  .precio-card ul{list-style:none;padding:0;margin:22px 0 26px;text-align:left;display:grid;gap:10px}
+  .precio-card li{display:flex;gap:10px;align-items:flex-start}
+  .precio-card li .i{flex:0 0 auto;color:var(--sage);margin-top:4px}
+  .precio-card .btn{width:100%;justify-content:center}
+  .precio-card .garantia{margin-top:14px;font-size:.92rem;color:var(--muted)}
 </style>
+<!-- Pixel de Meta: solo en la página de venta, nunca en demo.html ni monitor.html.
+     Queda apagado mientras PIXEL_ID siga en "PENDIENTE". -->
+<script>
+  (function(){
+    var PIXEL_ID = 'PENDIENTE';
+    if (!/^\d{6,}$/.test(PIXEL_ID)) return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', PIXEL_ID);
+    fbq('track', 'PageView');
+    document.addEventListener('click', function(ev){
+      var a = ev.target.closest && ev.target.closest('a.hotmart-fb');
+      if (a) fbq('track', 'InitiateCheckout');
+    });
+  })();
+</script>
 </head>
 <body>
 
@@ -329,6 +357,7 @@
       <a class="l" href="#funciones">Funciones</a>
       <a class="l" href="#instalar">Instalación</a>
       <a class="l" href="#seguridad">Seguridad</a>
+      <a class="l" href="#precio">Precio</a>
       <a class="l" href="#preguntas">Preguntas</a>
     </div>
     <div class="nav-cta">
@@ -345,7 +374,7 @@
     <div class="wrap hero-grid">
       <div>
         <span class="eyebrow">Diario digital para personas con diabetes</span>
-        <h1>Controla tu glucosa sin que ella <em>controle tu vida</em>.</h1>
+        <h1>Lleva el control de tu glucosa sin que ella <em>controle tu vida</em>.</h1>
         <p class="lead">DiaRitmo 360 reúne tus mediciones, medicamentos, citas y hábitos en un solo lugar. Ves tu semáforo del día de un vistazo y llegas a la consulta con un reporte claro para tu médico.</p>
         <div class="ctas">
           <a class="btn btn-primary hotmart-fb hotmart__button-checkout" href="https://pay.hotmart.com/R106866950E?checkoutMode=2">Comprar ahora <svg class="i"><use href="#i-arrow"/></svg></a>
@@ -551,6 +580,30 @@
     </div>
   </section>
 
+  <!-- PRECIO -->
+  <section id="precio" style="padding-top:20px">
+    <div class="wrap">
+      <div class="head center reveal">
+        <span class="eyebrow">Precio</span>
+        <h2>Un solo pago. Sin mensualidades.</h2>
+      </div>
+      <div class="precio-card reveal">
+        <span class="eyebrow">DiaRitmo 360 completa</span>
+        <div class="monto">US$29 <small>pago único</small></div>
+        <p class="nota">Hotmart te muestra y te cobra el valor en tu moneda al momento de pagar.</p>
+        <ul>
+          <li><svg class="i"><use href="#i-check"/></svg>Acceso de por vida, sin cobros mensuales</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Historial sin límite, reporte para tu médico y respaldo de tus datos</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Recordatorios, gráficas de tendencia y varios perfiles</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Monitoreo familiar desde otro celular</li>
+          <li><svg class="i"><use href="#i-check"/></svg>En celular, tablet y computador</li>
+        </ul>
+        <a class="btn btn-primary hotmart-fb hotmart__button-checkout" href="https://pay.hotmart.com/R106866950E?checkoutMode=2">Comprar DiaRitmo 360 <svg class="i"><use href="#i-arrow"/></svg></a>
+        <p class="garantia"><svg class="i"><use href="#i-shield"/></svg> Garantía de 7 días en Hotmart: si no es para ti, te devuelven tu dinero.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- PREGUNTAS -->
   <section id="preguntas" style="padding-top:20px">
     <div class="wrap">
@@ -561,6 +614,7 @@
       <div class="faq">
         <details class="reveal"><summary>¿Dónde se guardan mis datos?</summary><p>En tu propio dispositivo, dentro del navegador. No se envían a ningún servidor, salvo que actives el monitoreo familiar: en ese caso se envía un resumen cifrado en tu dispositivo, que solo puede leer la persona a quien le das el enlace. Te recomendamos descargar un respaldo de vez en cuando desde tu perfil; así puedes restaurar tus datos si cambias de celular o computador.</p></details>
         <details class="reveal"><summary>¿Puedo instalarla en mi celular y en mi computador?</summary><p>Sí. Funciona en celulares y tablets Android o iPhone y en computadores Windows o Mac. Se instala como una app desde el navegador y queda con su propio ícono. Cada dispositivo guarda sus propios datos; con el respaldo puedes pasarlos de uno a otro.</p></details>
+        <details class="reveal"><summary>¿Quién responde por mis datos?</summary><p>Tus datos de salud son información sensible y los tratamos según la Ley 1581 de 2012. En nuestra <a href="privacidad.html">política de privacidad</a> te contamos qué se guarda, dónde, y cómo consultar, corregir o borrar tu información.</p></details>
         <details class="reveal"><summary>¿Reemplaza a mi médico?</summary><p>No. DiaRitmo 360 es una herramienta de registro y organización. No diagnostica ni modifica tu tratamiento. Su objetivo es que llegues a tu consulta con información clara y completa.</p></details>
         <details class="reveal"><summary>¿Sirve para diabetes tipo 1, tipo 2 o prediabetes?</summary><p>Sí. Puedes configurar tu tipo de diabetes y las metas de glucosa que te indicó tu médico; el semáforo se ajusta a esas metas.</p></details>
         <details class="reveal"><summary>¿Es difícil de usar?</summary><p>No. Registrar una lectura toma segundos y todo está en español, con letras claras y botones grandes. Puedes probarlo tú mismo en la demo gratuita.</p></details>
@@ -621,8 +675,11 @@
         <a href="#como-funciona">Cómo funciona</a>
         <a href="#funciones">Funciones</a>
         <a href="#instalar">Instalación</a>
+        <a href="#seguridad">Seguridad</a>
+        <a href="#precio">Precio</a>
         <a href="#preguntas">Preguntas</a>
         <a href="demo.html" target="_blank" rel="noopener">Demo</a>
+        <a href="privacidad.html">Privacidad</a>
         <a href="recetario/">Recetario</a>
       </div>
       <div class="social-box">
@@ -637,7 +694,7 @@
     </div>
     <div class="legal">
       <p>DiaRitmo 360 es una herramienta de registro y seguimiento personal. No sustituye el diagnóstico, el tratamiento ni el consejo de un profesional de la salud. Ante una emergencia o síntomas intensos, busca atención médica inmediata.</p>
-      <p>Fotografías: Pexels (licencia libre). © <span id="y">2026</span> DiaRitmo 360.</p>
+      <p>Tratamos tus datos según nuestra <a href="privacidad.html">política de privacidad</a>. Fotografías: Pexels (licencia libre). © <span id="y">2026</span> DiaRitmo 360.</p>
     </div>
   </div>
 </footer>
