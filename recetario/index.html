@@ -442,5 +442,39 @@ details p{padding:0 0 16px;color:var(--ink-soft)}
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
   <span>WhatsApp</span>
 </a>
+<script id="origen-js">
+/* Origen de la venta del recetario. Comparte la página con ?src=nombre (por ejemplo ?src=r01).
+   Ese nombre viaja a Hotmart como &src=… y se ve en Hotmart: Informes > Ventas por origen.
+   Hotmart acepta hasta 10 caracteres. También se lee utm_source y, si no hay nada, la red de donde llegó. */
+(function(){
+  'use strict';
+  var KEY = 'dr360_src';
+  function limpiar(v){ return String(v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 10); }
+  var src = '';
+  var m = location.search.match(/[?&](?:src|utm_source)=([^&#]*)/);
+  if (m){ try { src = limpiar(decodeURIComponent(m[1])); } catch(e){ src = limpiar(m[1]); } }
+  if (!src){
+    var r = document.referrer || '';
+    if (/instagram\./.test(r)) src = 'instagram';
+    else if (/facebook\.|fb\.com|fb\.me/.test(r)) src = 'facebook';
+    else if (/tiktok\./.test(r)) src = 'tiktok';
+    else if (/youtube\.|youtu\.be/.test(r)) src = 'youtube';
+    else if (/whatsapp\.|wa\.me/.test(r)) src = 'whatsapp';
+    else if (/google\./.test(r)) src = 'google';
+  }
+  try { if (src) localStorage.setItem(KEY, src); else src = localStorage.getItem(KEY) || ''; } catch(e){}
+  if (!src) src = 'recetario';
+  function conSrc(href){
+    try {
+      var u = new URL(href, location.href);
+      if (u.hostname !== 'go.hotmart.com') return href;
+      u.searchParams.set('src', src);
+      return u.toString();
+    } catch(e){ return href; }
+  }
+  var as = document.querySelectorAll('a[href*="go.hotmart.com"]');
+  for (var i = 0; i < as.length; i++) as[i].href = conSrc(as[i].getAttribute('href'));
+})();
+</script>
 </body>
 </html>
