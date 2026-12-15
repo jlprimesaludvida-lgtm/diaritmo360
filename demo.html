@@ -1650,7 +1650,7 @@
         <button class="backup-btn-export" onclick="exportBackup()">
           <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> Descargar respaldo <span class="pro-tag"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Pro</span>
         </button>
-        <label class="backup-btn-import" for="importFileInput" onclick="if(!esPro()){ event.preventDefault(); abrirPro('respaldo'); }">
+        <label class="backup-btn-import" for="importFileInput" onclick="event.preventDefault(); abrirPro('respaldo');">
           <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg> Restaurar respaldo <span class="pro-tag"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Pro</span>
         </label>
         <input type="file" id="importFileInput" accept=".diaritmo,.json" style="display:none;" onchange="importBackup(event)">
@@ -1969,7 +1969,12 @@ if(!store.getItem(LIMPIEZA_LANZAMIENTO)){
 // DEMO — funciones Pro
 // ═══════════════════════════════════════
 const PRO_KEY = 'diaritmo_pro';
-function esPro(){ return store.getItem(PRO_KEY) === '1'; }
+// La demo pública nunca es Pro: la versión completa vive en el área de miembros (MemberApp).
+function esPro(){ return false; }
+// Quienes recibieron el regalo del 14 de noviembre de 2026 conservan sus datos un tiempo
+// para descargar un respaldo y pasarlo a la versión completa.
+const REGALO_HASTA = new Date(2027, 0, 31, 23, 59, 59);   // 31 de enero de 2027
+function exRegalo(){ return store.getItem(PRO_KEY) === '1' && Date.now() <= REGALO_HASTA.getTime(); }
 const PRO_TEXTOS = {
   reporte: ['El reporte para el médico es Pro', 'Con la versión Pro generas el reporte del mes para llevarlo a tu cita, imprimirlo, guardarlo en PDF o compartirlo.'],
   respaldo: ['El respaldo es Pro', 'Con la versión Pro descargas y restauras un respaldo de todos tus datos, para no perderlos si cambias de celular.'],
@@ -1985,21 +1990,18 @@ function abrirPro(cual){
   document.getElementById('proModal').classList.add('open');
 }
 function pintarEstadoPro(){
-  const pro = esPro();
-  document.body.classList.toggle('no-pro', !pro);
+  document.body.classList.add('no-pro');
   const b = document.getElementById('demoBanner');
-  if(!b) return;
-  if(pro){
-    b.className = 'demo-banner is-pro';
-    b.textContent = 'DiaRitmo 360 Pro activado: tus datos ya no se borran. Descarga un respaldo de vez en cuando en Mi perfil.';
+  if(b && exRegalo()){
+    b.className = 'demo-banner is-aviso';
+    b.innerHTML = '<b>Tu regalo Pro del 14 de noviembre terminó.</b> Tus datos se conservan hasta el 31 de enero de 2027: descarga un respaldo en Mi perfil para pasarlo a la <a href="https://pay.hotmart.com/R106866950E" target="_blank" rel="noopener">versión completa</a>.';
   }
 }
-// Quien ya tiene Pro (por ejemplo, el regalo del 14 de noviembre de 2026) lo conserva.
 pintarEstadoPro();
 
 const DEMO_LIMIT_MS = 3 * 24 * 60 * 60 * 1000; // 3 días
 (function(){
-  if(esPro()) return;   // quien tiene Pro conserva sus datos
+  if(exRegalo()) return;   // quienes recibieron el regalo conservan sus datos hasta REGALO_HASTA
   const inicio = parseInt(store.getItem('diaritmo_demo_start') || '0', 10);
   const ahora = Date.now();
   if(!inicio){
@@ -2707,8 +2709,8 @@ function renderTendencia(){
   const body = document.getElementById('trendBody');
   if(!body) return;
   document.querySelectorAll('.trend-tab').forEach(b=>b.classList.toggle('active', Number(b.dataset.d)===trendDias));
-  const bloqueado = (typeof esPro === 'function') && !esPro();
-  const fuente = bloqueado ? datosEjemploTendencia() : data;
+  // En la demo la tendencia siempre se ve con datos de ejemplo
+  const fuente = datosEjemploTendencia();
   const hoy = new Date();
   const dias = [], todas = [], porMomento = {ayunas:[],antes:[],despues:[],noche:[]};
   let enMeta = 0;
@@ -2866,309 +2868,7 @@ function cellTextColor(val, mo){
   return '#C23F35';
 }
 
-function exportReport(){
-  if(!esPro()){ abrirPro('reporte'); return; }
-  const m=viewDate.getMonth(), y=viewDate.getFullYear();
-  const avg=document.getElementById('rstat-avg').textContent;
-  const daysReg=document.getElementById('rstat-days').textContent;
-  const pct=document.getElementById('rstat-ok').textContent;
-  const totalDays=new Date(y,m+1,0).getDate();
-
-  // Construir filas de tabla
-  let filas = '';
-  for(let i=1;i<=totalDays;i++){
-    const key=dateKey(y,m,i);
-    const rec=data[key];
-    const dow = DIAS[new Date(y,m,i).getDay()];
-    const tiene = rec && [rec.ayunas,rec.antes,rec.despues,rec.noche].some(Boolean);
-    const bgRow = tiene ? '' : 'background:#fafafa;';
-
-    const cell = (val, mo) => val
-      ? `<td style="background:${cellColor(val,mo)};color:${cellTextColor(val,mo)};font-weight:700;text-align:center;">${val}</td>`
-      : `<td style="color:#bbb;text-align:center;">–</td>`;
-
-    // Notas y síntomas: por momento (nuevo) y por día (registros anteriores)
-    const partes = [];
-    if(rec){
-      if(rec.notes) partes.push(esc(rec.notes));
-      if(rec.symptoms && rec.symptoms.length) partes.push(esc(rec.symptoms.join(', ')));
-      MOMENTOS.forEach(mo=>{
-        const n = rec.notas && rec.notas[mo];
-        const sy = rec.sintomas && rec.sintomas[mo];
-        const t = [n, (sy&&sy.length) ? sy.join(', ') : ''].filter(Boolean).join(' · ');
-        if(t) partes.push(`<b>${MOMENTO_CORTO[mo]}:</b> ${esc(t)}`);
-      });
-    }
-    if(rec){
-      const hb = HABITOS.filter(h=>rec.habitos && rec.habitos[h.id]).map(h=>h.corto);
-      const ac = ACTIVIDADES.filter(a=>rec.actividad && rec.actividad[a.id]).map(a=>a.corto);
-      if(hb.length) partes.push(`<b>Hábitos:</b> ${hb.join(', ')}`);
-      if(ac.length) partes.push(`<b>Actividad:</b> ${ac.join(', ')}`);
-    }
-    const extra = partes.join('<br>');
-
-    filas += `<tr style="${bgRow}">
-      <td style="text-align:center;color:#666;">${dow}</td>
-      <td style="text-align:center;font-weight:600;">${i} ${MESES[m].substring(0,3)}</td>
-      ${cell(rec&&rec.ayunas,'ayunas')}
-      ${cell(rec&&rec.antes,'antes')}
-      ${cell(rec&&rec.despues,'despues')}
-      ${cell(rec&&rec.noche,'noche')}
-      <td style="font-size:10px;color:#888;">${extra}</td>
-    </tr>`;
-  }
-
-  // Bloque de medicamentos
-  const medsHtml = medications.length
-    ? medications.map(med=>`<span style="background:#E7F0F1;color:#2A626C;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;margin-right:4px;">${esc(med.name)}${med.dose?' '+esc(med.dose):''}${med.horas&&med.horas.length?' · '+med.horas.map(esc).join(', '):''}</span>`).join('')
-    : '<span style="color:#aaa;font-size:11px;">Sin medicamentos registrados</span>';
-
-  const proxCitas = citas.filter(c=>c.fecha>=nowKey()).sort(cmpCita).slice(0,5);
-  const citasHtml = proxCitas.length
-    ? proxCitas.map(c=>`<div style="font-size:11px;margin-bottom:2px;"><b>${fechaLarga(c.fecha)}${c.hora?' · '+esc(c.hora):''}</b> — ${esc(c.titulo)}${c.lugar?' · '+esc(c.lugar):''}</div>`).join('')
-    : '<span style="color:#aaa;font-size:11px;">Sin citas programadas</span>';
-
-  const html = `<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<title>Reporte DiaRitmo – ${MESES[m]} ${y}</title>
-<style>
-  @page { size: A4 portrait; margin: 18mm 15mm 15mm 15mm; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #17262B; background: white; }
-
-  /* ── ENCABEZADO ── */
-  .header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; border-bottom: 3px solid #2A626C; padding-bottom: 14px; }
-  .header-logo { display: flex; align-items: center; gap: 10px; }
-  .logo-box { width: 42px; height: 42px; background: #2A626C; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
-  .logo-text { font-size: 22px; font-weight: 900; color: #2A626C; letter-spacing: -0.5px; }
-  .logo-sub { font-size: 11px; color: #888; }
-  .header-right { text-align: right; }
-  .report-title { font-size: 15px; font-weight: 800; color: #17262B; }
-  .report-period { font-size: 12px; color: #2A626C; font-weight: 700; }
-  .report-date { font-size: 10px; color: #aaa; margin-top: 2px; }
-
-  /* ── DATOS PACIENTE ── */
-  .patient-card { background: #EEF4F3; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; border-left: 4px solid #2A626C; }
-  .patient-name { font-size: 16px; font-weight: 900; color: #17262B; margin-bottom: 8px; }
-  .patient-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
-  .patient-label { font-size: 9px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
-  .patient-value { font-size: 12px; font-weight: 600; color: #17262B; }
-  .meds-row { margin-top: 10px; border-top: 1px solid #E1E7E4; padding-top: 8px; }
-  .meds-label { font-size: 9px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-
-  /* ── STATS RESUMEN ── */
-  .stats-row { display: flex; gap: 10px; margin-bottom: 14px; }
-  .stat-box { flex: 1; background: #F6F7F4; border-radius: 8px; padding: 10px; text-align: center; border: 1px solid #E1E7E4; }
-  .stat-val { font-size: 22px; font-weight: 900; color: #2A626C; }
-  .stat-label { font-size: 9px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
-
-  /* ── TABLA ── */
-  .section-title { font-size: 10px; font-weight: 800; color: #888; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
-  .table-wrap { width: 100%; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 11px; border: 1.5px solid #5E7F84; }
-  thead { display: table-header-group; }
-  thead tr { background: #2A626C; color: white; }
-  thead th { padding: 8px 6px; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px; border: 1px solid #1F4B53; }
-  thead th:last-child { text-align: left; }
-  tbody tr { page-break-inside: avoid; }
-  tbody td { padding: 6px 6px; vertical-align: middle; border: 1px solid #B9C7C9; }
-  tbody td:first-child, tbody td:nth-child(2) { background: #F2F6F6; }
-
-  /* ── LEYENDA ── */
-  .legend { display: flex; gap: 16px; margin-top: 14px; font-size: 10px; color: #666; }
-  .legend-item { display: flex; align-items: center; gap: 5px; }
-  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
-
-  /* ── FOOTER ── */
-  .footer { margin-top: 18px; border-top: 1px solid #E1E7E4; padding-top: 10px; font-size: 9px; color: #bbb; display: flex; justify-content: space-between; }
-
-  /* ── BARRA DE ACCIONES (solo pantalla) ── */
-  .toolbar { position: sticky; top: 0; z-index: 10; background: #FFFFFF; border-bottom: 1px solid #E1E7E4; padding: 10px 0; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .tb-btn { font-family: inherit; font-size: 14px; font-weight: 700; padding: 11px 16px; border-radius: 10px; cursor: pointer; border: 2px solid #2A626C; display: inline-flex; align-items: center; gap: 7px; }
-  .tb-primary { background: #2A626C; color: #FFFFFF; }
-  .tb-ghost { background: #FFFFFF; color: #2A626C; }
-  .tb-msg { font-size: 12px; color: #5E6B6D; flex-basis: 100%; }
-  @media screen { body { padding: 0 16px 28px; max-width: 900px; margin: 0 auto; } }
-  @media print {
-    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .toolbar { display: none !important; }
-  }
-</style>
-</head>
-<body data-file="Reporte_DiaRitmo_${MESES[m]}_${y}.html">
-
-<!-- BARRA DE ACCIONES -->
-<div class="toolbar" id="tb">
-  <button class="tb-btn tb-primary" onclick="window.print()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimir o guardar PDF</button>
-  <button class="tb-btn tb-ghost" onclick="compartirReporte()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button>
-  <div class="tb-msg" id="tbMsg">Para enviarlo como PDF: toca "Imprimir o guardar PDF" y elige "Guardar como PDF".</div>
-</div>
-
-<!-- ENCABEZADO -->
-<div class="header">
-  <div class="header-logo">
-    <div class="logo-box" style="background:none;"><svg viewBox="0 0 500 500" width="42" height="42" aria-hidden="true"><circle cx="250" cy="250" r="220" fill="none" stroke="#2A626C" stroke-width="22"/><path d="M250 70C232 88 215 125 215 160c0 40 17 70 35 82 18-12 35-42 35-82 0-35-17-72-35-90z" fill="#4F8B5C"/><path d="M285 240h45l20-40 20 40h35l17-28 18 28h20" fill="none" stroke="#367C87" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="350" cy="200" r="9" fill="#E8935B"/></svg></div>
-    <div>
-      <div class="logo-text">DiaRitmo</div>
-      <div class="logo-sub">Control de glucosa</div>
-    </div>
-  </div>
-  <div class="header-right">
-    <div class="report-title">Reporte mensual de glucosa</div>
-    <div class="report-period">${MESES[m]} ${y}</div>
-    <div class="report-date">Generado el ${today.getDate()} de ${MESES[today.getMonth()]} ${today.getFullYear()}</div>
-  </div>
-</div>
-
-<!-- DATOS DEL PACIENTE -->
-<div class="patient-card">
-  <div class="patient-name" style="display:flex;align-items:center;gap:12px;">${fotoValida(profile.foto)?`<img src="${profile.foto}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #2A626C;">`:''}<span>${esc(profile.nombre) || 'Paciente sin nombre'}</span></div>
-  <div class="patient-grid">
-    <div class="patient-item">
-      <div class="patient-label">Edad</div>
-      <div class="patient-value">${profile.edad ? esc(profile.edad)+' años' : '–'}</div>
-    </div>
-    <div class="patient-item">
-      <div class="patient-label">Sexo</div>
-      <div class="patient-value">${esc(profile.sexo)||'–'}</div>
-    </div>
-    <div class="patient-item">
-      <div class="patient-label">Tipo diabetes</div>
-      <div class="patient-value">${esc(profile.tipo)||'–'}</div>
-    </div>
-    <div class="patient-item">
-      <div class="patient-label">Peso</div>
-      <div class="patient-value">${profile.peso ? esc(profile.peso)+' kg' : '–'}</div>
-    </div>
-    <div class="patient-item">
-      <div class="patient-label">Estatura</div>
-      <div class="patient-value">${profile.estatura ? esc(profile.estatura)+' cm' : '–'}</div>
-    </div>
-    <div class="patient-item">
-      <div class="patient-label">Diagnóstico</div>
-      <div class="patient-value">${esc(profile.diagnostico)||'–'}</div>
-    </div>
-    <div class="patient-item">
-      <div class="patient-label">Médico tratante</div>
-      <div class="patient-value">${esc(profile.medico)||'–'}</div>
-    </div>
-    <div class="patient-item">
-      <div class="patient-label">EPS / Clínica</div>
-      <div class="patient-value">${esc(profile.eps)||'–'}</div>
-    </div>
-    <div class="patient-item">
-      <div class="patient-label">Teléfono médico</div>
-      <div class="patient-value">${esc(profile.telmedico)||'–'}</div>
-    </div>
-    <div class="patient-item">
-      <div class="patient-label">Tipo de sangre</div>
-      <div class="patient-value">${esc(profile.sangre)||'–'}</div>
-    </div>
-    <div class="patient-item">
-      <div class="patient-label">Contacto de emergencia</div>
-      <div class="patient-value">${esc(profile.emergNombre)||'–'}</div>
-    </div>
-    <div class="patient-item">
-      <div class="patient-label">Teléfono de emergencia</div>
-      <div class="patient-value">${esc(profile.emergTel)||'–'}</div>
-    </div>
-  </div>
-  <div class="meds-row">
-    <div class="meds-label">Medicamentos actuales</div>
-    <div>${medsHtml}</div>
-  </div>
-  <div class="meds-row">
-    <div class="meds-label">Próximas citas</div>
-    <div>${citasHtml}</div>
-  </div>
-</div>
-
-<!-- RESUMEN ESTADÍSTICO -->
-<div class="stats-row">
-  <div class="stat-box">
-    <div class="stat-val">${avg}</div>
-    <div class="stat-label">Promedio mg/dL</div>
-  </div>
-  <div class="stat-box">
-    <div class="stat-val">${daysReg}</div>
-    <div class="stat-label">Días registrados</div>
-  </div>
-  <div class="stat-box">
-    <div class="stat-val" style="color:#2F7D4F;">${pct}</div>
-    <div class="stat-label">Días en meta</div>
-  </div>
-  <div class="stat-box">
-    <div class="stat-val">${totalDays}</div>
-    <div class="stat-label">Días del mes</div>
-  </div>
-</div>
-
-<!-- TABLA DE LECTURAS -->
-<div class="section-title">Registro diario de glucosa (mg/dL)</div>
-<div class="table-wrap"><table>
-  <thead>
-    <tr>
-      <th style="width:36px;">Día</th>
-      <th style="width:70px;">Fecha</th>
-      <th style="width:72px;">Ayunas</th>
-      <th style="width:72px;">Antes de comer</th>
-      <th style="width:72px;">Después</th>
-      <th style="width:60px;">Noche</th>
-      <th>Notas / Síntomas / Hábitos</th>
-    </tr>
-  </thead>
-  <tbody>${filas}</tbody>
-</table></div>
-
-<!-- LEYENDA -->
-<div class="legend">
-  <div class="legend-item"><div class="legend-dot" style="background:#2F7D4F;"></div>Dentro de la meta</div>
-  <div class="legend-item"><div class="legend-dot" style="background:#B8680F;"></div>Fuera de la meta (entre 70 y 180 mg/dL)</div>
-  <div class="legend-item"><div class="legend-dot" style="background:#C23F35;"></div>Fuera de rango (&lt;70 o &gt;180 mg/dL)</div>
-</div>
-<div style="font-size:10px;color:#666;margin-top:6px;">
-  Metas usadas (mg/dL): Ayunas y antes de comer ${metaFor('ayunas').min}–${metaFor('ayunas').max} ·
-  Después de comer ${metaFor('despues').min}–${metaFor('despues').max} ·
-  Noche ${metaFor('noche').min}–${metaFor('noche').max}
-</div>
-
-<!-- FOOTER -->
-<div class="footer">
-  <span>DiaRitmo – Control de glucosa</span>
-  <span>Este reporte es solo informativo. Consulte siempre a su médico.</span>
-  <span>${MESES[m]} ${y}</span>
-</div>
-
-<script>
-function compartirReporte(){
-  var clon = document.documentElement.cloneNode(true);
-  var tb = clon.querySelector('#tb'); if(tb) tb.remove();
-  clon.querySelectorAll('script').forEach(function(x){ x.remove(); });
-  var html = '<!DOCTYPE html>' + clon.outerHTML;
-  var nombre = document.body.getAttribute('data-file') || 'Reporte_DiaRitmo.html';
-  var archivo = new File([html], nombre, { type: 'text/html' });
-  var msg = document.getElementById('tbMsg');
-  if(navigator.canShare && navigator.canShare({ files: [archivo] })){
-    navigator.share({ files: [archivo], title: document.title }).catch(function(){});
-  } else {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(archivo); a.download = nombre;
-    document.body.appendChild(a); a.click(); a.remove();
-    msg.textContent = 'Se descargó el reporte (' + nombre + '). Adjúntalo en WhatsApp o en un correo.';
-  }
-}
-<\/script>
-</body>
-</html>`;
-
-  const win = window.open('', '_blank');
-  if(!win){ showToast('Permite ventanas emergentes para imprimir'); return; }
-  win.document.write(html);
-  win.document.close();
-  showToast('✓ Reporte listo: imprímelo, guárdalo en PDF o compártelo');
-}
+function exportReport(){ abrirPro('reporte'); }   // el reporte está en la versión completa
 
 // ═══════════════════════════════════════
 // AGENDA — citas y horarios de medicamentos
@@ -3222,54 +2922,9 @@ function recargarEstado(){
   if(tab) showScreen('calendar', tab);
   renderProfile();
 }
-function cambiarPerfil(destino, idx){
-  idx = idx || leerPerfiles();
-  if(destino === idx.activo || !idx.lista.some(p=>p.id===destino)){ cerrarPerfiles(); return false; }
-  if(!guardarSeguro('diaritmo_p_'+idx.activo, blobPerfilActivo())){
-    store.removeItem('diaritmo_p_'+idx.activo);
-    showToast('No se pudo cambiar de perfil: el navegador no tiene espacio para guardar');
-    return false;
-  }
-  let blob = {};
-  try{ blob = JSON.parse(store.getItem('diaritmo_p_'+destino) || '{}') || {}; }catch(e){ blob = {}; }
-  PERFIL_KEYS.forEach(k=>{ if(typeof blob[k] === 'string') store.setItem(k, blob[k]); else store.removeItem(k); });
-  idx.activo = destino;
-  store.setItem(PERFILES_KEY, JSON.stringify(idx));
-  store.removeItem('diaritmo_p_'+destino);
-  cerrarPerfiles();
-  recargarEstado();
-  const p = idx.lista.find(x=>x.id===destino);
-  showToast('Ahora ves el perfil de ' + (p ? p.nombre : ''));
-  return true;
-}
-function agregarPerfil(){
-  if(perfilesBloqueados()){ cerrarPerfiles(); abrirPro('perfiles'); return; }
-  const inp = document.getElementById('perfilNuevoNombre');
-  const nombre = inp.value.trim().slice(0, 30);
-  if(!nombre){ showToast('Escribe el nombre de la persona'); inp.focus(); return; }
-  const idx = leerPerfiles();
-  if(idx.lista.length >= PERFILES_MAX){ showToast('Puedes tener hasta ' + PERFILES_MAX + ' perfiles'); return; }
-  const id = newId();
-  idx.lista.push({ id: id, nombre: nombre });
-  if(!guardarSeguro(PERFILES_KEY, JSON.stringify(idx)) ||
-     !guardarSeguro('diaritmo_p_'+id, JSON.stringify({ diaritmo_profile: JSON.stringify({ nombre: nombre }) }))){
-    showToast('No se pudo crear el perfil: el navegador no permite guardar más datos');
-    return;
-  }
-  inp.value = '';
-  cambiarPerfil(id, idx);
-}
-function eliminarPerfil(id){
-  const idx = leerPerfiles();
-  if(id === idx.activo) return;
-  if(perfilPorBorrar !== id){ perfilPorBorrar = id; renderPerfilesUI(); return; }   // primer toque: pide confirmar
-  perfilPorBorrar = null;
-  idx.lista = idx.lista.filter(p=>p.id !== id);
-  store.setItem(PERFILES_KEY, JSON.stringify(idx));
-  store.removeItem('diaritmo_p_'+id);
-  renderPerfilesUI();
-  showToast('Perfil eliminado');
-}
+function cambiarPerfil(destino, idx){ cerrarPerfiles(); abrirPro('perfiles'); return false; }
+function agregarPerfil(){ cerrarPerfiles(); abrirPro('perfiles'); return false; }
+function eliminarPerfil(id){ cerrarPerfiles(); abrirPro('perfiles'); return false; }
 function sincronizarNombrePerfil(){
   if(store.getItem(PERFILES_KEY) === null) return;
   const idx = leerPerfiles();
@@ -3321,26 +2976,7 @@ function perfilesParaRespaldo(){
   return { activo: idx.activo, lista: idx.lista, otros: otros };
 }
 // Al restaurar un respaldo que trae varios perfiles
-function restaurarPerfiles(pf){
-  if(!pf || !Array.isArray(pf.lista) || !pf.lista.length) return;
-  const lista = pf.lista.filter(p=>p && typeof p.id==='string' && /^[a-z0-9]{1,24}$/i.test(p.id)).slice(0, PERFILES_MAX)
-                  .map(p=>({ id: p.id, nombre: cleanStr(p.nombre, 30) || 'Perfil' }));
-  if(!lista.some(p=>p.id===pf.activo)) return;
-  // quitar lo que hubiera de perfiles anteriores
-  const viejo = leerPerfiles();
-  viejo.lista.forEach(p=>store.removeItem('diaritmo_p_'+p.id));
-  lista.forEach(p=>{
-    if(p.id === pf.activo) return;
-    const o = (pf.otros && pf.otros[p.id]) || {};
-    store.setItem('diaritmo_p_'+p.id, JSON.stringify({
-      diaritmo_data: JSON.stringify(sanitizeData(o.data)),
-      diaritmo_profile: JSON.stringify(sanitizeProfile(o.profile)),
-      diaritmo_meds: JSON.stringify(sanitizeMeds(o.medications)),
-      diaritmo_citas: JSON.stringify(sanitizeCitas(o.citas)),
-      diaritmo_tomas: JSON.stringify(sanitizeTomas(o.tomas)) }));
-  });
-  store.setItem(PERFILES_KEY, JSON.stringify({ activo: pf.activo, lista: lista }));
-}
+function restaurarPerfiles(pf){ }
 
 function saveAgenda(){
   store.setItem('diaritmo_citas', JSON.stringify(citas));
@@ -3529,15 +3165,7 @@ function revisarRecordatorios(){
     renderCalendar();
   }
   const n = new Date(), k = nowKey(), h = hhmm(n), hechas = tomas[k] || {};
-  dosisHoy().forEach(x=>{
-    const id = k + x.k;
-    if(esPro() && x.hora === h && !hechas[x.k] && !avisados[id]){ avisados[id] = 1; showToast(`Hora de tomar ${x.med.name}${x.med.dose?' '+x.med.dose:''}`); }
-  });
-  citas.filter(c=>c.fecha===k && c.hora).forEach(c=>{
-    const [hh,mm] = c.hora.split(':').map(Number);
-    const faltan = (hh*60+mm) - (n.getHours()*60+n.getMinutes());
-    if(esPro() && faltan === 60 && !avisados['c'+c.id]){ avisados['c'+c.id] = 1; showToast(`Cita en 1 hora: ${c.titulo}`); }
-  });
+  // Los avisos de medicamentos y citas están en la versión completa
   if(document.getElementById('screen-agenda').classList.contains('active')) renderDosis();
   if(document.getElementById('screen-calendar').classList.contains('active')) renderUpCitas();
 }
@@ -3906,7 +3534,7 @@ function sanitizeTomas(raw){
 }
 
 function exportBackup(){
-  if(!esPro()){ abrirPro('respaldo'); return; }
+  if(!exRegalo()){ abrirPro('respaldo'); return; }
   const backup = {
     version: 2,
     exportedAt: new Date().toISOString(),
@@ -3942,66 +3570,9 @@ function updateBackupLastSaved(){
   el.style.color = last ? 'var(--green)' : 'var(--red)';
 }
 
-function importBackup(event){
-  if(!esPro()){ event.target.value=''; abrirPro('respaldo'); return; }
-  const file = event.target.files[0];
-  if(!file){ return; }
-  const reader = new FileReader();
-  reader.onload = function(e){
-    try {
-      const backup = JSON.parse(e.target.result);
-      if(backup.appName !== 'DiaRitmo' || !backup.data){
-        showToast('El archivo no es un respaldo válido de DiaRitmo');
-        return;
-      }
-      // Preparar preview
-      const dias = Object.keys(backup.data).length;
-      const lecturas = Object.values(backup.data).reduce((acc, rec)=>{
-        return acc + ['ayunas','antes','despues','noche'].filter(m=>rec[m]).length;
-      }, 0);
-      const nombre = backup.profile?.nombre || 'Sin nombre';
-      const exportado = backup.exportedAt ? new Date(backup.exportedAt).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}) : '–';
+function importBackup(event){ if(event && event.target) event.target.value = ''; abrirPro('respaldo'); }
 
-      document.getElementById('importPreview').innerHTML = `
-        <div style="font-size:12px;line-height:1.8;color:var(--text);">
-          <div><strong>Paciente:</strong> ${esc(nombre)}</div>
-          <div><strong>Días con registro:</strong> ${dias}</div>
-          <div><strong>Total de lecturas:</strong> ${lecturas}</div>
-          <div><strong>Citas:</strong> ${Array.isArray(backup.citas) ? backup.citas.length : 0}</div>
-          ${backup.perfiles && Array.isArray(backup.perfiles.lista) && backup.perfiles.lista.length>1 ? `<div><strong>Perfiles:</strong> ${backup.perfiles.lista.length}</div>` : ''}
-          <div><strong>Respaldo creado:</strong> ${exportado}</div>
-        </div>
-      `;
-      importPendingData = backup;
-      document.getElementById('importModal').classList.add('open');
-    } catch(err){
-      showToast('No se pudo leer el archivo');
-    }
-    // Resetear input para permitir reimportar el mismo archivo
-    event.target.value = '';
-  };
-  reader.readAsText(file);
-}
-
-function confirmImport(){
-  if(!importPendingData) return;
-  data        = sanitizeData(importPendingData.data);
-  profile     = sanitizeProfile(importPendingData.profile);
-  medications = sanitizeMeds(importPendingData.medications);
-  citas       = sanitizeCitas(importPendingData.citas);
-  tomas       = sanitizeTomas(importPendingData.tomas);
-  saveData();
-  saveProfileData();
-  saveAgenda();
-  restaurarPerfiles(importPendingData.perfiles);
-  renderPerfilesUI();
-  importPendingData = null;
-  closeImportModal();
-  renderCalendar();
-  renderProfile();
-  updateBackupLastSaved();
-  showToast('✓ Datos restaurados correctamente');
-}
+function confirmImport(){ closeImportModal(); }
 
 function closeImportModal(){
   document.getElementById('importModal').classList.remove('open');
@@ -4218,45 +3789,9 @@ function famNombrePerfil(c){
   return pr.nombre || 'Mi perfil';
 }
 
-// Arma el resumen que ve el familiar (solo lo necesario, últimos 90 días)
-function famResumen(c){
-  const b = famBlobPerfil(c);
-  if(!b) return null;
-  const j = (k, def)=>{ try{ return JSON.parse(b[k] || def) || JSON.parse(def); }catch(e){ return JSON.parse(def); } };
-  const d = j('diaritmo_data','{}'), pr = j('diaritmo_profile','{}'), meds = j('diaritmo_meds','[]'), ct = j('diaritmo_citas','[]'), tm = j('diaritmo_tomas','{}');
-  const hoy = new Date(), corte = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 90);
-  const ck = dateKey(corte.getFullYear(), corte.getMonth(), corte.getDate());
-  const c7 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 7), k7 = dateKey(c7.getFullYear(), c7.getMonth(), c7.getDate());
-  const k30 = (()=>{ const x = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 30); return dateKey(x.getFullYear(), x.getMonth(), x.getDate()); })();
-  const lecturas = {};
-  Object.keys(d).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k) && k >= ck).forEach(k=>{
-    const r = d[k] || {}, o = {};
-    MOMENTOS.forEach(m=>{ if(r[m]) o[m] = Number(r[m]); });
-    if(Array.isArray(r.symptoms) && r.symptoms.length) o.s = r.symptoms.slice(0, 12);
-    if(r.notes) o.n = String(r.notes).slice(0, 300);
-    if(Object.keys(o).length) lecturas[k] = o;
-  });
-  const tomas = {};
-  Object.keys(tm).filter(k=>k >= k7).forEach(k=>{ tomas[k] = Object.keys(tm[k] || {}).filter(x=>tm[k][x]); });
-  return {
-    v: 1, gen: new Date().toISOString(),
-    nombre: pr.nombre || famNombrePerfil(c), tipo: pr.tipo || '',
-    metas: { ayunas: pr.metaAyunas || META_DEFAULT.ayunas, post: pr.metaPost || META_DEFAULT.post, noche: pr.metaNoche || META_DEFAULT.noche },
-    medico: pr.medico || '', telmedico: pr.telmedico || '',
-    lecturas: lecturas,
-    meds: (Array.isArray(meds) ? meds : []).map(m=>({ id: m.id, name: m.name, dose: m.dose || '', horas: Array.isArray(m.horas) ? m.horas : [] })),
-    tomas: tomas,
-    citas: (Array.isArray(ct) ? ct : []).filter(x=>x && x.fecha >= k30).map(x=>({ fecha: x.fecha, hora: x.hora || '', titulo: x.titulo || '', lugar: x.lugar || '' })).slice(0, 40)
-  };
-}
 
-async function famCifrar(obj, keyB64u){
-  const raw = Uint8Array.from(atob(keyB64u.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((keyB64u.length + 3) % 4)), ch=>ch.charCodeAt(0));
-  const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
-  const iv = new Uint8Array(12); crypto.getRandomValues(iv);
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(JSON.stringify(obj))));
-  return famB64u(iv) + '.' + famB64u(ct);
-}
+
+
 async function famRpc(fn, body){
   const r = await fetch(FAM_SB_URL + '/rest/v1/rpc/' + fn, {
     method: 'POST',
@@ -4267,29 +3802,8 @@ async function famRpc(fn, body){
   return r.json();
 }
 
-// Envía el resumen cifrado. Devuelve true si quedó arriba.
-async function famSincronizar(){
-  const c = famLeer();
-  if(!c || famBloqueado() || !famListo()) return false;
-  if(famEnviando){ famPendiente = true; return false; }
-  if(!navigator.onLine){ famError = 'Sin internet: se enviará cuando vuelva la conexión.'; famPintar(); return false; }
-  famEnviando = true;
-  try{
-    const res = famResumen(c);
-    if(!res) throw new Error('sin datos');
-    const payload = await famCifrar(res, c.key);
-    const ok = await famRpc('share_put', { p_id: c.id, p_secret: c.secret, p_payload: payload });
-    if(ok !== true) throw new Error('rechazado');
-    c.ultimo = new Date().toISOString(); famGuardar(c); famError = '';
-    return true;
-  }catch(e){
-    famError = 'No se pudo actualizar. Se intentará de nuevo.';
-    return false;
-  }finally{
-    famEnviando = false; famPintar();
-    if(famPendiente){ famPendiente = false; famProgramar(1500); }
-  }
-}
+// La sincronización con el familiar está en la versión completa
+async function famSincronizar(){ return false; }
 function famProgramar(ms){
   if(!famLeer()) return;
   clearTimeout(famTimer);
@@ -4342,18 +3856,7 @@ function famAbrir(){
   document.getElementById('famModal').classList.add('open');
 }
 function famCerrar(){ document.getElementById('famModal').classList.remove('open'); }
-async function famActivar(btn){
-  if(famBloqueado()){ famCerrar(); abrirPro('familia'); return; }
-  btn.disabled = true; btn.textContent = 'Activando…';
-  const c = { id: famAzar(18), secret: famAzar(24), key: famAzar(32), perfil: famPerfilRef(),
-              familiar: (document.getElementById('famFamiliar').value || '').trim().slice(0, 30), desde: new Date().toISOString(), ultimo: null };
-  famGuardar(c);
-  const ok = await famSincronizar();
-  btn.disabled = false; btn.textContent = 'Activar y obtener el enlace';
-  if(!ok){ famGuardar(null); famPintar(); showToast('No se pudo activar. Revisa tu conexión a internet e inténtalo de nuevo.'); return; }
-  famCerrar(); famPintar();
-  showToast('Listo. Ahora envíale el enlace a tu familiar');
-}
+async function famActivar(btn){ famCerrar(); abrirPro('familia'); }
 function famTextoEnlace(c){
   return 'Hola' + (c.familiar ? ' ' + c.familiar : '') + '. Te comparto mi control de glucosa de DiaRitmo 360 para que puedas verlo desde tu celular. ' +
          'Guarda este enlace y no lo compartas con nadie más: ' + famEnlace(c);
