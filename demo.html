@@ -428,6 +428,54 @@
   }
   .save-btn:hover { background: var(--blue-dark); }
 
+  /* ── Animaciones de Registrar: toma activa y botón Guardar ── */
+  .moment-tab.active::before, .save-btn.lista::before {
+    content: ''; position: absolute; inset: -2px; border-radius: inherit;
+    border: 2px solid var(--blue); pointer-events: none;
+    animation: haloToma 2.2s ease-out infinite;
+  }
+  .moment-tab.has-ok.active::before   { border-color: var(--green); }
+  .moment-tab.has-warn.active::before { border-color: var(--amber); }
+  .moment-tab.has-bad.active::before  { border-color: var(--red); }
+  .moment-tab.active .mtab-icon { animation: flotaIcono 2.2s ease-in-out infinite; }
+  .moment-tab.locked.active::before, .moment-tab.locked.active .mtab-icon { animation: none; }
+  .moment-tab.locked.active::before { content: none; }
+  .moment-tab.entra { animation: entraToma 0.5s ease-out; }
+
+  .save-btn { position: relative; transition: background 0.2s, transform 0.12s; }
+  .save-btn:active { transform: scale(0.97); }
+  .save-btn.lista { animation: lateBoton 2.2s ease-in-out infinite; }
+  .save-btn.lista::before { inset: 0; }
+  .save-btn.guardada, .save-btn.guardada:hover { background: var(--green); animation: guardadaBoton 0.45s ease-out; }
+
+  @keyframes haloToma      { 0% { transform: scale(1); opacity: .6; } 70%, 100% { transform: scale(1.12); opacity: 0; } }
+  .save-btn.lista::before { animation-name: haloBoton; }
+  @keyframes haloBoton     { 0% { transform: scale(1); opacity: .6; } 70%, 100% { transform: scale(1.04, 1.3); opacity: 0; } }
+  @keyframes flotaIcono    { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes entraToma     { 0% { transform: scale(0.9); } 55% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  @keyframes lateBoton     { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+  @keyframes guardadaBoton { 0% { transform: scale(0.96); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  /* Guardado pequeño de síntomas y nota, al final de los opcionales */
+  .opc-guardar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+  .opc-destino { font-size: 12px; color: var(--text-soft); text-align: right; line-height: 1.35; }
+  .opc-btn {
+    width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--blue-light); color: var(--blue); border: 1.5px solid var(--blue);
+    cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.12s;
+  }
+  .opc-btn .i { width: 20px; height: 20px; }
+  .opc-btn:active { transform: scale(0.92); }
+  .opc-btn.lista { background: var(--blue); color: #fff; animation: lateOpc 2.2s ease-in-out infinite; }
+  .opc-btn.guardada { background: var(--green); border-color: var(--green); color: #fff; animation: guardadaBoton 0.45s ease-out; }
+  @keyframes lateOpc { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  /* Quien pide menos movimiento en su celular ve los mismos estados, sin animación */
+  @media (prefers-reduced-motion: reduce) {
+    .moment-tab.active::before, .moment-tab.active .mtab-icon, .moment-tab.entra,
+    .save-btn, .save-btn.lista, .save-btn.lista::before, .save-btn.guardada,
+    .opc-btn, .opc-btn.lista, .opc-btn.guardada { animation: none; transition: none; }
+  }
+
   /* ══════════════════════════════
      SCREEN 3: REPORTE
   ══════════════════════════════ */
@@ -1352,6 +1400,7 @@
       </div>
       <div class="glc-status-msg" id="glcStatusMsg"></div>
       <button class="save-btn" style="margin-top:14px;" onclick="saveReading()">Guardar lectura</button>
+      <div class="autosave-note">Cómo te sentiste y tu nota puedes agregarlos abajo, antes o después de guardar.</div>
     </div>
 
     <!-- Síntomas -->
@@ -1384,6 +1433,10 @@
       <div class="input-section-title"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Nota para el médico <span style="font-weight:400;color:var(--text-soft)">(opcional)</span></div>
       <textarea class="notes-area" id="notesInput" rows="3"
         placeholder="Ej: Comí tarde, olvidé la pastilla, hice ejercicio…"></textarea>
+      <div class="opc-guardar">
+        <span class="opc-destino" id="opcDestino"></span>
+        <button class="opc-btn" id="opcBtn" onclick="guardarOpcionales()" aria-label="Guardar síntomas y nota" aria-describedby="opcDestino" title="Guardar síntomas y nota"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></button>
+      </div>
     </div>
 
     <!-- Hábitos del día -->
@@ -2207,7 +2260,7 @@ function renderCalendar(){
 
 function selectDay(d,m,y){
   if(esFuturo(y,m,d) && !citas.some(c=>c.fecha===dateKey(y,m,d))){ showToast('No se puede registrar en fechas futuras'); return; }
-  selectedDay=d; selectedMonth=m; selectedYear=y;
+  selectedDay=d; selectedMonth=m; selectedYear=y; volverAHoy=false;
   renderCalendar();
 }
 
@@ -2505,6 +2558,7 @@ function refreshStatusUI(){
   const body   = document.getElementById('pickerBody');
   if(!msgEl) return;
   updateGlcBar();
+  pintarBotonGuardar();
 
   body.classList.remove('st-ok','st-warn','st-bad');
 
@@ -2548,6 +2602,125 @@ function momentoHabilitado(mo){
   return true;
 }
 
+/* ── Avance automático a la siguiente toma ── */
+const MOMENTO_LARGO = {ayunas:'Ayunas', antes:'Antes de comer', despues:'Después de comer', noche:'Noche'};
+let esperandoToma = false;   // la siguiente toma aún no abre: se pasa a ella cuando sea su hora
+let volverAHoy = false;      // cambió el día mientras se escribía una medida: al guardarla se pasa a hoy
+
+function recDelDia(){ return data[dateKey(selectedYear,selectedMonth,selectedDay)] || {}; }
+// Siguiente toma sin registrar y ya habilitada, después de la indicada
+function siguienteToma(desde){
+  const rec = recDelDia();
+  return MOMENTOS.slice(MOMENTOS.indexOf(desde)+1).find(mo=>!rec[mo] && momentoHabilitado(mo)) || null;
+}
+function ponerToma(mo){
+  currentMoment = mo;
+  document.querySelectorAll('.moment-tab').forEach(b=>b.classList.toggle('active', b.dataset.moment===mo));
+}
+// Al abrir Registrar: la toma que sigue a la última registrada
+function elegirToma(){
+  const rec = recDelDia();
+  const ultima = MOMENTOS.filter(mo=>rec[mo]).pop();
+  const sig = ultima ? siguienteToma(ultima) : (MOMENTOS.find(momentoHabilitado) || 'ayunas');
+  ponerToma(sig || ultima);
+  esperandoToma = !sig;
+}
+function hayCambiosSinGuardar(){
+  const rec = recDelDia(), mo = currentMoment;
+  const sint = (rec.sintomas && rec.sintomas[mo]) || [];
+  return (pickerVal||0) !== (rec[mo]||0)
+    || document.getElementById('notesInput').value.trim() !== ((rec.notas && rec.notas[mo]) || '')
+    || activeSymptoms.length !== sint.length || activeSymptoms.some(s=>!sint.includes(s));
+}
+// Se llama cada cierto tiempo: pasa a la siguiente toma cuando llega su hora,
+// sin interrumpir a quien está escribiendo o corrigiendo una medida
+function revisarToma(){
+  if(!document.getElementById('screen-register').classList.contains('active')) return;
+  if(hayCambiosSinGuardar()) return;
+  if(volverAHoy){ renderRegister(); return; }
+  if(!esperandoToma) return;
+  const sig = siguienteToma(currentMoment);
+  if(!sig) return;
+  esperandoToma = false;
+  ponerToma(sig);
+  loadExistingForMoment();
+  updateMomentTabs();
+  animarToma();
+  showToast('Ya puedes registrar: ' + MOMENTO_LARGO[sig]);
+}
+
+/* ── Animaciones: toma activa y botón Guardar ── */
+let botonTimer = null;
+// El botón late solo cuando hay una medida lista por guardar
+function pintarBotonGuardar(){
+  clearTimeout(botonTimer);
+  botonTimer = setTimeout(()=>{
+    const b = document.querySelector('.save-btn');
+    b.classList.toggle('lista', !b.disabled && pickerVal >= 30 && hayCambiosSinGuardar());
+    pintarOpcionales();
+  }, 60);
+}
+
+/* ── Guardado pequeño de síntomas y nota ── */
+// ¿A qué toma van? A la que está en pantalla si tiene medida; si está en blanco, a la última registrada antes
+function destinoOpcionales(){
+  const rec = recDelDia(), mo = currentMoment;
+  if(pickerVal && pickerVal !== rec[mo]) return { tipo:'medida', mo };
+  if(rec[mo]) return { tipo:'misma', mo };
+  const ant = MOMENTOS.slice(0, MOMENTOS.indexOf(mo)).reverse().find(m=>rec[m]);
+  return ant ? { tipo:'anterior', mo:ant } : null;
+}
+function pintarOpcionales(){
+  const d = destinoOpcionales();
+  document.getElementById('opcDestino').textContent =
+    !d ? 'Primero pon tu medida arriba'
+    : d.tipo==='medida' ? 'Se guarda junto con tu medida de ' + MOMENTO_LARGO[d.mo]
+    : 'Se guarda en ' + MOMENTO_LARGO[d.mo] + ' (' + recDelDia()[d.mo] + ' mg/dL)';
+  document.getElementById('opcBtn').classList.toggle('lista', !!d && hayCambiosSinGuardar());
+}
+function guardarOpcionales(){
+  const d = destinoOpcionales();
+  if(!d){ showToast('Primero pon tu medida de glucosa'); return; }
+  if(d.tipo==='medida'){ saveReading(); return; }
+  if(!hayCambiosSinGuardar()){ showToast('Marca cómo te sentiste o escribe una nota'); return; }
+  const rec = recDelDia();
+  rec.notas    = rec.notas    || {};
+  rec.sintomas = rec.sintomas || {};
+  let nota = document.getElementById('notesInput').value.trim(), sint = [...activeSymptoms];
+  if(d.tipo==='anterior'){   // se agrega a lo que esa toma ya tenía
+    const antes = rec.notas[d.mo];
+    if(antes) nota = nota && nota !== antes ? antes + ' · ' + nota : antes;
+    sint = [...new Set([...(rec.sintomas[d.mo] || []), ...sint])];
+  }
+  if(nota) rec.notas[d.mo] = nota; else delete rec.notas[d.mo];
+  if(sint.length) rec.sintomas[d.mo] = sint; else delete rec.sintomas[d.mo];
+  saveData();
+  loadExistingForMoment();
+  const b = document.getElementById('opcBtn');
+  b.classList.remove('lista'); b.classList.add('guardada');
+  setTimeout(()=>b.classList.remove('guardada'), 1200);
+  showToast('✓ Guardado en ' + MOMENTO_LARGO[d.mo]);
+}
+function animarToma(){
+  const t = document.querySelector('.moment-tab.active');
+  if(!t) return;
+  t.classList.remove('entra'); void t.offsetWidth; t.classList.add('entra');
+  setTimeout(()=>t.classList.remove('entra'), 600);
+}
+// Al guardar: el botón confirma en verde y luego se sube a ver la siguiente toma
+function animarGuardado(){
+  const b = document.querySelector('.save-btn');
+  b.disabled = true; b.classList.remove('lista'); b.classList.add('guardada'); b.textContent = '✓ Guardada';
+  setTimeout(()=>{
+    b.disabled = false; b.classList.remove('guardada'); b.textContent = 'Guardar lectura';
+    pintarBotonGuardar();
+    if(!document.getElementById('screen-register').classList.contains('active')) return;
+    window.scrollTo({ top:0, behavior:'smooth' });
+    setTimeout(animarToma, 350);
+  }, 900);
+}
+document.getElementById('notesInput').addEventListener('input', pintarBotonGuardar);
+
 /* ── Render + carga de momento ── */
 function updateMomentTabs(){
   const key = dateKey(selectedYear,selectedMonth,selectedDay);
@@ -2572,18 +2745,13 @@ function updateMomentTabs(){
 
 function renderRegister(){
   // Si en el calendario se eligió un día futuro (por una cita), se registra en hoy
-  if(esFuturo(selectedYear, selectedMonth, selectedDay)){
+  if(volverAHoy || esFuturo(selectedYear, selectedMonth, selectedDay)){
+    volverAHoy = false;
     selectedDay=today.getDate(); selectedMonth=today.getMonth(); selectedYear=today.getFullYear();
   }
   updateRegDateLabel();
   if(!pickerBuilt) buildPicker();
-  if(!momentoHabilitado(currentMoment)){
-    const libre = MOMENTOS.find(momentoHabilitado);
-    if(libre){
-      currentMoment = libre;
-      document.querySelectorAll('.moment-tab').forEach(b=>b.classList.toggle('active', b.dataset.moment===libre));
-    }
-  }
+  elegirToma();
   loadExistingForMoment();
   updateMomentTabs();
   renderHabitos();
@@ -2599,9 +2767,8 @@ function updateRegDateLabel(){
 
 function setMoment(m, btn){
   if(!momentoHabilitado(m)){ showToast(MSG_BLOQUEO[m].largo); return; }
-  currentMoment = m;
-  document.querySelectorAll('.moment-tab').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
+  ponerToma(m);
+  esperandoToma = false;   // la persona eligió esta toma: no se le cambia sola
   loadExistingForMoment();
 }
 
@@ -2622,7 +2789,6 @@ function saveReading(){
   if(pickerVal > 599){ showToast('El valor debe estar entre 30 y 599 mg/dL'); return; }
   if(!momentoHabilitado(currentMoment)){ showToast(MSG_BLOQUEO[currentMoment].largo); return; }
   const key = dateKey(selectedYear,selectedMonth,selectedDay);
-  const eraPrimeraAyunas = currentMoment==='ayunas' && !(data[key] && data[key].ayunas);
   if(!data[key]) data[key] = {};
   data[key][currentMoment] = pickerVal;
   const nota = document.getElementById('notesInput').value.trim();
@@ -2631,11 +2797,22 @@ function saveReading(){
   if(nota) data[key].notas[currentMoment] = nota; else delete data[key].notas[currentMoment];
   if(activeSymptoms.length) data[key].sintomas[currentMoment] = [...activeSymptoms]; else delete data[key].sintomas[currentMoment];
   saveData();
-  showToast(eraPrimeraAyunas && esHoy(selectedYear,selectedMonth,selectedDay)
-    ? '✓ Ayunas guardada. Ya puedes registrar antes y después de comer'
-    : '✓ Lectura guardada correctamente');
+  // Pasa a la siguiente toma con la medida, los síntomas y la nota en blanco
+  const guardada = MOMENTO_LARGO[currentMoment];
+  const sig = siguienteToma(currentMoment);
+  esperandoToma = !sig;
+  if(sig){
+    ponerToma(sig);
+    loadExistingForMoment();
+    showToast(`✓ ${guardada} guardada. Sigue: ${MOMENTO_LARGO[sig]}`);
+  } else if(currentMoment!=='noche' && !data[key].noche && !momentoHabilitado('noche')){
+    showToast(`✓ ${guardada} guardada. ${MSG_BLOQUEO.noche.largo}`);
+  } else {
+    showToast('✓ Lectura guardada correctamente');
+  }
   updateDaySummary();
   updateMomentTabs();
+  animarGuardado();
 }
 
 function toggleSymptom(btn, name){
@@ -2645,6 +2822,7 @@ function toggleSymptom(btn, name){
   } else {
     activeSymptoms = activeSymptoms.filter(s=>s!==name);
   }
+  pintarBotonGuardar();
 }
 
 
@@ -3160,9 +3338,12 @@ function revisarRecordatorios(){
   // Si la app sigue abierta después de medianoche, "hoy" pasa al nuevo día
   if(nowKey() !== dateKey(today.getFullYear(), today.getMonth(), today.getDate())){
     const eraHoy = esHoy(selectedYear, selectedMonth, selectedDay);
+    const enRegistro = document.getElementById('screen-register').classList.contains('active');
+    volverAHoy = eraHoy && enRegistro && hayCambiosSinGuardar();   // termina de guardar la medida en su día
     today = new Date();
-    if(eraHoy){ selectedDay = today.getDate(); selectedMonth = today.getMonth(); selectedYear = today.getFullYear(); }
+    if(eraHoy && !volverAHoy){ selectedDay = today.getDate(); selectedMonth = today.getMonth(); selectedYear = today.getFullYear(); }
     renderCalendar();
+    if(enRegistro && eraHoy){ if(volverAHoy){ updateRegDateLabel(); updateMomentTabs(); } else renderRegister(); }
   }
   const n = new Date(), k = nowKey(), h = hhmm(n), hechas = tomas[k] || {};
   // Los avisos de medicamentos y citas están en la versión completa
@@ -3170,7 +3351,9 @@ function revisarRecordatorios(){
   if(document.getElementById('screen-calendar').classList.contains('active')) renderUpCitas();
 }
 setInterval(revisarRecordatorios, 30000);
-setInterval(()=>{ try{ updateMomentTabs(); }catch(e){} }, 60000);
+function revisarRegistro(){ try{ updateMomentTabs(); revisarToma(); }catch(e){} }
+setInterval(revisarRegistro, 30000);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ revisarRecordatorios(); revisarRegistro(); } });
 
 document.getElementById('citaModal').addEventListener('click', function(e){
   if(e.target === this) closeCitaModal();
@@ -3194,11 +3377,9 @@ function applyDateChange(){
   const [y,m,d]=v.split('-').map(Number);
   if(esFuturo(y, m-1, d)){ showToast('No se puede registrar en fechas futuras'); return; }
   selectedYear=y; selectedMonth=m-1; selectedDay=d;
+  volverAHoy = false;
   closeDateModal();
-  updateRegDateLabel();
-  loadExistingForMoment();
-  updateMomentTabs();
-  renderHabitos();
+  renderRegister();
 }
 document.getElementById('dateModal').addEventListener('click',function(e){
   if(e.target===this) closeDateModal();
@@ -3381,6 +3562,8 @@ function toggleProfileEdit(){
     document.getElementById('pf-meta-post').value = profile.metaPost||'< 180';
     document.getElementById('pf-meta-noche').value = profile.metaNoche||'100–140';
     renderMedsEdit();
+  } else {
+    renderProfile();   // muestra los medicamentos ya guardados
   }
 }
 
@@ -3397,19 +3580,27 @@ function renderMedsEdit(){
   `).join('');
 }
 
+// Guarda la lista apenas cambia, sin esperar a "Guardar perfil"
+function guardarMeds(){
+  store.setItem('diaritmo_meds', JSON.stringify(medications));
+  renderMedsEdit();
+}
+
 function addMed(){
   const name = document.getElementById('newMedName').value.trim();
-  if(!name){ showToast('Escribe el nombre del medicamento'); return; }
+  if(!name){ showToast('Escribe el nombre del medicamento'); return false; }
   const dose = document.getElementById('newMedDose').value.trim();
   medications.push({id:newId(), name, dose, horas:[]});
   document.getElementById('newMedName').value='';
   document.getElementById('newMedDose').value='';
-  renderMedsEdit();
+  guardarMeds();
+  showToast('✓ Medicamento guardado');
+  return true;
 }
 
 function removeMed(i){
   medications.splice(i,1);
-  renderMedsEdit();
+  guardarMeds();
 }
 
 function saveProfile(){
@@ -3419,6 +3610,8 @@ function saveProfile(){
     const v = document.getElementById(id).value.trim();
     if(v && !parseMeta(v)){ showToast(`Meta "${lbl}" no válida. Ej: 80–130 o < 180`); return; }
   }
+  // Medicamento escrito sin tocar "+": también se guarda
+  if((document.getElementById('newMedName').value.trim() || document.getElementById('newMedDose').value.trim()) && !addMed()) return;
   profile.nombre = document.getElementById('pf-nombre').value.trim();
   profile.edad = document.getElementById('pf-edad').value;
   profile.sexo = document.getElementById('pf-sexo').value;
