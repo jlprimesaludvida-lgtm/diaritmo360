@@ -720,6 +720,13 @@
     border: none; background: transparent; text-align: center; outline: none;
   }
   .target-unit { font-size: 10px; color: var(--text-soft); margin-top: 2px; }
+  /* Celulares: que la meta completa (100–140) quepa en su tarjeta */
+  @media (max-width: 480px) {
+    .targets-row { gap: 6px; }
+    .target-card { padding-left: 3px; padding-right: 3px; min-width: 0; }
+    .target-val, .target-input { font-size: clamp(16px, 4.8vw, 22px); letter-spacing: -0.3px; }
+    .target-input { padding-left: 0; padding-right: 0; }  .add-med-input { min-width: 0; }
+  }
 
   .danger-zone {
     background: var(--red-bg); border: 1px solid var(--red);
