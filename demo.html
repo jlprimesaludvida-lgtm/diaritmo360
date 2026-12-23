@@ -1808,8 +1808,13 @@
         <div class="add-med-row">
           <input class="add-med-input" id="newMedName" type="text" placeholder="Nombre del medicamento">
           <input class="add-med-input" id="newMedDose" type="text" placeholder="Dosis" style="max-width:90px;">
-          <button class="add-med-btn" onclick="addMed()">+</button>
         </div>
+        <div class="add-med-row" style="margin-top:8px;align-items:center;">
+          <label for="newMedHora" style="font-size:13px;color:var(--text-soft);">Hora</label>
+          <input class="time-input" id="newMedHora" type="time" style="min-width:0;">
+          <button class="add-med-btn" onclick="addMed()">+ Agregar</button>
+        </div>
+        <div class="autosave-note">¿Lo tomas varias veces al día? Agrega las demás horas en Agenda.</div>
       </div>
 
       <div class="profile-section">
@@ -3574,6 +3579,7 @@ function renderMedsEdit(){
       <div>
         <div class="med-tag-name">${I.pill} ${esc(m.name)}</div>
         ${m.dose?`<div class="med-tag-dose">${esc(m.dose)}</div>`:''}
+        <div class="med-tag-dose">${m.horas&&m.horas.length ? 'Horario: '+m.horas.map(esc).join(' · ') : 'Sin horario: ponle la hora en Agenda'}</div>
       </div>
       <button class="med-remove-btn" onclick="removeMed(${i})">×</button>
     </div>
@@ -3590,11 +3596,21 @@ function addMed(){
   const name = document.getElementById('newMedName').value.trim();
   if(!name){ showToast('Escribe el nombre del medicamento'); return false; }
   const dose = document.getElementById('newMedDose').value.trim();
-  medications.push({id:newId(), name, dose, horas:[]});
+  const horaEl = document.getElementById('newMedHora');
+  const hora = /^\d{2}:\d{2}$/.test(horaEl.value) ? horaEl.value : '';
+  // Mismo medicamento con otra hora: se le suma la hora, no se repite
+  const igual = t => String(t||'').trim().toLowerCase();
+  const ya = hora && medications.find(m=>igual(m.name)===igual(name) && (!dose || igual(m.dose)===igual(dose)));
+  if(ya){
+    if(!ya.horas.includes(hora)){ ya.horas.push(hora); ya.horas.sort(); }
+  } else {
+    medications.push({id:newId(), name, dose, horas: hora ? [hora] : []});
+  }
   document.getElementById('newMedName').value='';
   document.getElementById('newMedDose').value='';
+  horaEl.value='';
   guardarMeds();
-  showToast('✓ Medicamento guardado');
+  showToast(ya ? `✓ ${ya.name}: hora ${hora} guardada` : hora ? '✓ Medicamento guardado' : '✓ Medicamento guardado. Ponle la hora en Agenda');
   return true;
 }
 
@@ -3611,7 +3627,7 @@ function saveProfile(){
     if(v && !parseMeta(v)){ showToast(`Meta "${lbl}" no válida. Ej: 80–130 o < 180`); return; }
   }
   // Medicamento escrito sin tocar "+": también se guarda
-  if((document.getElementById('newMedName').value.trim() || document.getElementById('newMedDose').value.trim()) && !addMed()) return;
+  if((document.getElementById('newMedName').value.trim() || document.getElementById('newMedDose').value.trim() || document.getElementById('newMedHora').value) && !addMed()) return;
   profile.nombre = document.getElementById('pf-nombre').value.trim();
   profile.edad = document.getElementById('pf-edad').value;
   profile.sexo = document.getElementById('pf-sexo').value;

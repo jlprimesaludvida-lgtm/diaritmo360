@@ -265,8 +265,9 @@ function pintar(aviso){
   meds.forEach(function(m){ (m.horas || []).forEach(function(h){ dosis.push({m:m, h:h, k:m.id + '@' + h}); }); });
   dosis.sort(function(a,b){ return a.h.localeCompare(b.h); });
   html += '<div class="card"><h2>' + ICO.pill + ' Medicamentos de hoy' + (dosis.length ? ' <small>' + dosis.filter(function(x){ return hechas.indexOf(x.k) >= 0; }).length + ' de ' + dosis.length + ' tomas</small>' : '') + '</h2>';
-  if(!dosis.length) html += '<div class="empty">No tiene horarios de medicamentos registrados.</div>';
-  else {
+  var sinHora = meds.filter(function(m){ return !(m.horas || []).length; });
+  if(!meds.length) html += '<div class="empty">No tiene medicamentos registrados.</div>';
+  if(dosis.length) {
     html += '<div class="meds">';
     dosis.forEach(function(x){
       var tom = hechas.indexOf(x.k) >= 0;
@@ -275,6 +276,13 @@ function pintar(aviso){
               '<span class="chip ' + (tom ? 'ok">Tomada' : tarde ? 'late">Sin marcar' : 'wait">Pendiente') + '</span></div>';
     });
     html += '</div><div class="legend" style="margin-top:10px">“Sin marcar” significa que ya pasó la hora y no la marcó en la app; puede que la haya tomado y no la haya registrado.</div>';
+  }
+  if(sinHora.length) {
+    html += '<div class="meds"' + (dosis.length ? ' style="margin-top:10px"' : '') + '>';
+    sinHora.forEach(function(m){
+      html += '<div class="med"><div class="n">' + esc(m.name) + (m.dose ? '<small>' + esc(m.dose) + '</small>' : '') + '</div><span class="chip wait">Sin horario</span></div>';
+    });
+    html += '</div><div class="legend" style="margin-top:10px">Para saber si ya los tomó, la hora se pone en su app: Agenda → Horarios de medicamentos.</div>';
   }
   html += '</div>';
 
